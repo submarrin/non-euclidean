@@ -21,7 +21,8 @@
 const THREE_SRC = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
 const ORBIT_SRC = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js";
 const COLORS = ["#B8434F","#2F7EA1","#C98A2E","#3D8A5A","#7A5FAE","#A85C2A","#2A8C80"];
-const U = 3.2, V = 4.2;                       // half-plane window in 3D: |y| <= U, 1-V <= z <= 1
+const U0 = 3.2;                               // half-plane window in 3D: |y| <= U, 1-V <= z <= 1;
+let U = U0, V = U0 + 1;                       // it grows when the camera moves away (see fitWall)
 const RK = 0.016, RH = 0.016, RD = 0.018, RW = 0.018, RM = 0.024;   // tube radii
 
 /* ---------------- geometry ---------------- */
@@ -126,10 +127,10 @@ function mount(root){
     controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.target.set(-0.15,0,0.45);
     controls.enableDamping = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    controls.minDistance = 2; controls.maxDistance = 20; controls.update();
+    controls.minDistance = 2; controls.maxDistance = 45; controls.update();
     const hl = new THREE.HemisphereLight(0xffffff, 0x6a7484, 0.95); hl.position.set(0,0,1); scene.add(hl);
     const dl = new THREE.DirectionalLight(0xffffff, 0.45); dl.position.set(3,-4,6); scene.add(dl);
-    ["surf","rims","klein","hemi","disk","wall","move","rays","labels"].forEach(function(n){ groups[n] = new THREE.Group(); scene.add(groups[n]); });
+    ["surf","rims","edge","klein","hemi","disk","wall","move","rays","labels"].forEach(function(n){ groups[n] = new THREE.Group(); scene.add(groups[n]); });
 
     const flat = () => new THREE.MeshBasicMaterial({transparent:true, side:THREE.DoubleSide, depthWrite:false});
     mats.klein = flat(); mats.klein.opacity = 0.55;
@@ -146,21 +147,39 @@ function mount(root){
     const lo = new THREE.Mesh(lg, mats.lower); lo.renderOrder = 3; S.add(lo);
     const ug = new THREE.SphereGeometry(1,64,24,0,Math.PI*2,0,Math.PI/2); ug.rotateX(Math.PI/2); ug.translate(0,0,1);
     S.add(new THREE.Mesh(ug, mats.upper));
-    const wg = new THREE.BufferGeometry();
-    wg.setAttribute("position", new THREE.Float32BufferAttribute([-1,-U,1-V, -1,U,1-V, -1,U,1, -1,-U,1], 3)); wg.setIndex([0,1,2, 0,2,3]);
-    const wm = new THREE.Mesh(wg, mats.wall); wm.renderOrder = 1; S.add(wm);
+    wallGeom = new THREE.BufferGeometry();
+    wallGeom.setAttribute("position", new THREE.Float32BufferAttribute(new Array(12).fill(0), 3)); wallGeom.setIndex([0,1,2, 0,2,3]);
+    const wm = new THREE.Mesh(wallGeom, mats.wall); wm.renderOrder = 1; S.add(wm);
 
     const R = groups.rims;
     circleTube(0,0,0.003,1,0.009,mats.rimInk,R);
     circleTube(0,0,0.003,2,0.009,mats.rimMuted,R);
     circleTube(0,0,1,1,0.011,mats.rimAccent,R);
-    tubeRun([[-1+0.003,-U,1],[-1+0.003,U,1]], 0.011, mats.rimAccent, R);
     [[0,0,2],[1,0,1]].forEach(function(p){ const m = new THREE.Mesh(new THREE.SphereGeometry(0.045,20,14), mats.pole); m.position.set(p[0],p[1],p[2]); R.add(m); });
 
+    wallLevel = -1; fitWall();
+    controls.addEventListener("change", fitWall);
     applyTheme3D(); buildStatic(); buildMove(); setVisibility();
     if("ResizeObserver" in window) new ResizeObserver(resize3D).observe(host);
     window.addEventListener("resize", resize3D); resize3D();
     requestAnimationFrame(loop);
+  }
+  /* The part of the plane x = -1 that is drawn: |y| <= U, 1 - V <= z <= 1. It grows with the
+     camera distance (in steps of 15%), so that zooming out shows more of each semicircle. */
+  let wallGeom = null, wallLevel = 0;
+  function buildWallFrame(){
+    const a = wallGeom.attributes.position;
+    [[-1,-U,1-V],[-1,U,1-V],[-1,U,1],[-1,-U,1]].forEach(function(p,i){ a.setXYZ(i, p[0], p[1], p[2]); });
+    a.needsUpdate = true; wallGeom.computeBoundingSphere();
+    clearGroup(groups.edge);
+    tubeRun([[-1+0.003,-U,1],[-1+0.003,U,1]], 0.011, mats.rimAccent, groups.edge);
+  }
+  function fitWall(){
+    const d = camera.position.distanceTo(controls.target);
+    const level = Math.max(0, Math.round(Math.log(0.65*d/U0)/Math.log(1.15)));
+    if(level === wallLevel) return;
+    wallLevel = level; U = U0*Math.pow(1.15, level); V = U + 1;
+    buildWallFrame(); buildStatic(); buildRays(); buildMove();
   }
   function buildLabels(){
     if(!renderer) return; const g = groups.labels; clearGroup(g);
