@@ -26,6 +26,7 @@
   --fig-fill:#E7ECE8;
   --pop-bg:rgba(28,35,46,.88);
   --pop-ink:#F4F5F1;
+  --proj-scene:#ECEEE8; --proj-klein:#A9BFBD; --proj-sphere:#8FAEB0; --proj-wall:#CFC6B4; --proj-disk:#DCE3DE; --proj-ray:#3A4350;
   --f-display:"Cormorant Garamond","EB Garamond",Garamond,"Times New Roman",serif;
   --f-body:"Literata",Georgia,"Times New Roman",serif;
   --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -37,6 +38,7 @@
     --accent:#86BDBD; --accent-soft:#1E2B2E; --draft:#E0BE6E; --draft-soft:#2A2516;
     --fig-1:#E1E5DF; --fig-2:#86BDBD; --fig-3:#8A99A4; --fig-fill:#1E262B;
     --pop-bg:rgba(225,229,223,.92); --pop-ink:#12161B;
+    --proj-scene:#14191E; --proj-klein:#34484A; --proj-sphere:#4A6B6E; --proj-wall:#4A4334; --proj-disk:#1F282C; --proj-ray:#B9C3CC;
     color-scheme:dark;
   }
 }
@@ -45,6 +47,7 @@
   --accent:#86BDBD; --accent-soft:#1E2B2E; --draft:#E0BE6E; --draft-soft:#2A2516;
   --fig-1:#E1E5DF; --fig-2:#86BDBD; --fig-3:#8A99A4; --fig-fill:#1E262B;
   --pop-bg:rgba(225,229,223,.92); --pop-ink:#12161B;
+  --proj-scene:#14191E; --proj-klein:#34484A; --proj-sphere:#4A6B6E; --proj-wall:#4A4334; --proj-disk:#1F282C; --proj-ray:#B9C3CC;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -229,6 +232,38 @@ sup.fn a{color:var(--accent);text-decoration:none}
 .sb-slider{display:grid;grid-template-columns:6.5rem minmax(0,1fr) 2.2rem;gap:.5rem;align-items:center;font-family:var(--f-ui);font-size:.8rem;color:var(--muted);margin:.35rem 0}
 .sb-slider input{width:100%;accent-color:var(--accent)}
 .sb-credit{font-family:var(--f-ui);font-size:.78rem;color:var(--muted);line-height:1.5}
+/* Klein disk to Poincaré models (projections.js) */
+.sb-next{margin-top:3.5rem;scroll-margin-top:4.5rem}
+.proj{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;max-width:72rem;margin-top:1rem}
+@media (min-width:900px){ .proj{grid-template-columns:minmax(15rem,20rem) minmax(0,1fr);align-items:start} .proj-outs{grid-column:1/-1} }
+.proj-outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;align-items:start}
+.pj-flat{display:block;width:100%;border-radius:4px}
+.pj-klein{aspect-ratio:1/1;touch-action:none;cursor:crosshair}
+.pj-pdisk{aspect-ratio:1/1}
+.pj-hplane{aspect-ratio:2/1.15}
+.pj-scene{width:100%;height:clamp(22rem,60vh,38rem);border-radius:4px;overflow:hidden;background:var(--proj-scene);touch-action:none;display:grid;place-items:center}
+.pj-scene canvas{display:block}
+.pj-timeline{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.8rem;align-items:center;margin-top:.7rem}
+.pj-timeline input{width:100%;accent-color:var(--accent)}
+.pj-ticks{display:flex;justify-content:space-between;gap:.3rem;font-family:var(--f-ui);font-size:.72rem;color:var(--muted)}
+.sb-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:600;min-width:5.2rem}
+.pj-step{font-size:.95rem;margin:.6rem 0 .5rem;min-height:3.3em}
+.pj-step .n{font-family:var(--f-ui);font-size:.82rem;font-weight:600;color:var(--accent);margin-right:.45rem}
+.pj-layers{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.25rem 1rem;font-family:var(--f-ui);font-size:.8rem;color:var(--muted)}
+.pj-layers legend{float:left;margin-right:.4rem;padding:0}
+.pj-layers label{display:inline-flex;gap:.35rem;align-items:center;cursor:pointer}
+.pj-layers input{accent-color:var(--accent)}
+.pj-note{font-family:var(--f-ui);font-size:.8rem;color:var(--muted);margin:.55rem 0 0;line-height:1.45}
+.pj-formulas{grid-column:1/-1}
+.pj-fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:.2rem 2rem}
+.pj-fs > div{min-width:0}
+.pj-formulas p{font-family:var(--f-ui);font-size:.82rem;color:var(--muted);margin:.2rem 0 0}
+.pj-formulas .math-display{margin:.1rem 0 .7rem}
+.sb-readout .pj-v{font-family:var(--f-ui);white-space:nowrap}
+.site-fig a.site-fig-img{display:block}
+.site-fig video{display:block;width:100%;height:auto;aspect-ratio:1/1;background:var(--sheet);border:1px solid var(--rule);border-radius:3px}
+.site-fig .go{display:inline-block;margin-top:.35rem;font-weight:600;font-size:.75rem;color:var(--accent);text-decoration:none}
+.site-fig .go:hover{text-decoration:underline}
 
 footer{max-width:84rem;margin:0 auto;padding:1.5rem 16px 2.5rem;border-top:1px solid var(--rule);font-family:var(--f-ui);font-size:.78rem;color:var(--muted)}
 
@@ -556,6 +591,7 @@ footer{max-width:84rem;margin:0 auto;padding:1.5rem 16px 2.5rem;border-top:1px s
   <p class="eyebrow">Interactive</p>
   <h2 class="ch-title">Hyperbolic sandbox</h2>
   <p>Draw in the Poincaré disk with points, lines, segments and circles, and measure hyperbolic distances and angles. Switch to the upper half-plane to see the same figure in the other model. Works with a mouse or a finger.</p>
+  <p>Further down: <a class="xref" href="#sb-projections">from the Klein disk to the Poincaré models</a>, a 3D view of how one model is obtained from the other.</p>
 </div>
 <div class="sandbox">
   <div class="sb-stage">
@@ -618,9 +654,85 @@ footer{max-width:84rem;margin:0 auto;padding:1.5rem 16px 2.5rem;border-top:1px s
     <p class="sb-credit">Inspired by <a href="https://www.cs.unm.edu/~joel/NonEuclid/NonEuclid.html" target="_blank" rel="noopener">NonEuclid</a>, an interactive Java program for hyperbolic constructions by Joel Castellanos, Joe Dan Austin and Ervan Darnell. This sandbox is a separate program written for this site.</p>
   </div>
 </div>
+
+<div class="sb-intro sb-next" id="sb-projections">
+  <p class="eyebrow">Interactive</p>
+  <h2 class="ch-title">From the Klein disk to the Poincaré models</h2>
+  <p>Greenberg obtains the Poincaré disk and the upper half-plane from the Klein model (<a class="xref" href="#s2-4-4">Section 2.4.4</a>). He projects the Klein disk straight up onto a hemisphere, and from there onto a plane: stereographically from the north pole <i>N</i> for the disk, and from a point <i>E</i> on the equator for the half-plane. Draw chords on the Klein disk and follow them through the three steps.</p>
+</div>
+<div class="proj" id="sb-projections-tool">
+  <div class="sb-stage">
+    <div class="sb-bar"><span class="grp"><strong>Klein disk</strong></span><span class="sep"></span>
+      <div class="grp"><button class="sb-btn ghost" type="button" data-pj="undo">Undo</button><button class="sb-btn ghost" type="button" data-pj="clear">Clear</button></div>
+    </div>
+    <canvas class="pj-flat pj-klein" aria-label="Klein disk: drag to draw a chord, tap to move the probe point"></canvas>
+    <p class="sb-hint">Drag across the disk to draw a chord. Tap, or drag the black dot, to move the probe point; its projection rays appear in the 3D view.</p>
+    <div class="sb-bar" style="margin-top:.6rem"><div class="grp">
+      <button class="sb-btn" type="button" data-pj-preset="parallels">Parallels</button>
+      <button class="sb-btn" type="button" data-pj-preset="perpendiculars">Perpendiculars</button>
+      <button class="sb-btn" type="button" data-pj-preset="pencil">Chords ending below <i>E</i></button>
+    </div></div>
+  </div>
+  <div class="sb-stage">
+    <div class="pj-scene" aria-label="3D view of the construction: drag to turn, scroll or pinch to zoom"><p class="pj-note">Loading the 3D view…</p></div>
+    <div class="pj-timeline">
+      <button class="sb-btn primary" type="button" data-pj="play">Play</button>
+      <div>
+        <input id="pj-stage" type="range" min="0" max="3" step="0.005" value="3" aria-label="Stage of the construction">
+        <div class="pj-ticks"><span>Klein disk</span><span>Hemisphere</span><span>Poincaré disk</span><span>Half-plane</span></div>
+      </div>
+    </div>
+    <p class="pj-step"></p>
+    <fieldset class="pj-layers"><legend>Show</legend>
+      <label><input type="checkbox" data-pj-layer="klein" checked> Klein chords</label>
+      <label><input type="checkbox" data-pj-layer="hemi" checked> Hemisphere arcs</label>
+      <label><input type="checkbox" data-pj-layer="disk" checked> Poincaré disk</label>
+      <label><input type="checkbox" data-pj-layer="wall" checked> Half-plane</label>
+      <label><input type="checkbox" data-pj-layer="rays" checked> Probe rays</label>
+      <label><input type="checkbox" data-pj-layer="surf" checked> Surfaces</label>
+      <label><input type="checkbox" data-pj-layer="labels" checked> Labels</label>
+    </fieldset>
+  </div>
+  <div class="proj-outs">
+    <section class="sb-card"><h3>Poincaré disk (radius 2, seen from above)</h3>
+      <canvas class="pj-flat pj-pdisk" aria-label="Image in the Poincaré disk"></canvas></section>
+    <section class="sb-card"><h3>Half-plane (seen from <i>E</i>)</h3>
+      <canvas class="pj-flat pj-hplane" aria-label="Image in the half-plane"></canvas>
+      <p class="pj-note">The projection from <i>E</i> lands below the image of the equator. Here it is reflected in that line, so that it looks like the usual upper half-plane.</p></section>
+    <section class="sb-card"><h3>Probe point</h3>
+      <div class="sb-readout"><ul>
+        <li><span>Klein disk</span><span class="pj-v" data-pj-out="k"></span></li>
+        <li><span>Hemisphere</span><span class="pj-v" data-pj-out="h"></span></li>
+        <li><span>Poincaré disk</span><span class="pj-v" data-pj-out="p"></span></li>
+        <li><span>Half-plane (<i>u</i>, <i>v</i>)</span><span class="pj-v" data-pj-out="w"></span></li>
+      </ul></div>
+      <p class="pj-note">The sphere has radius 1 and touches the plane at the origin, so $N = (0, 0, 2)$ and $E = (1, 0, 1)$. The half-plane lies in the plane $x = {-1}$, which touches the sphere at the point opposite $E$.</p></section>
+    <section class="sb-card pj-formulas"><h3>Formulas</h3>
+      <div class="pj-fs">
+      <div>
+        <p>Up onto the hemisphere</p>
+        <div class="math-display">$$(x, y) \mapsto \bigl(x,\ y,\ 1 - \sqrt{1 - x^2 - y^2}\,\bigr)$$</div>
+      </div>
+      <div>
+        <p>From $N$ onto the plane $z = 0$</p>
+        <div class="math-display">$$(X, Y, Z) \mapsto \left(\frac{2X}{2 - Z},\ \frac{2Y}{2 - Z}\right)$$</div>
+      </div>
+      <div>
+        <p>From $E$ onto the plane $x = {-1}$</p>
+        <div class="math-display">$$t = \frac{2}{1 - X}, \qquad (X, Y, Z) \mapsto \bigl({-1},\ tY,\ 1 + t(Z - 1)\bigr)$$</div>
+      </div>
+      <div>
+        <p>Half-plane coordinates, reflected in the line $z = 1$</p>
+        <div class="math-display">$$u = tY, \qquad v = t(1 - Z)$$</div>
+      </div>
+      </div>
+    </section>
+  </div>
+</div>
 </template>
 
 <script src="sandbox.js"></script>
+<script src="projections.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script>
@@ -834,15 +946,46 @@ function figHyperboloid(){
 const SITE_FIGS = [
   {after:"Consistency.", who:"Radius <i>r</i> → radius <i>qi</i>",
    draw:function(){ return figSphere()+'<span class="sub-arrow"><i>r</i> → <i>qi</i></span>'+figHyperboloid(); },
-   caption:"Above, a sphere of radius <i>r</i>. Below, the sphere of radius <i>qi</i> in pseudo-Euclidean space: a two-sheeted hyperboloid, on each sheet of which the Lobachevsky plane is realised"}
+   caption:"Above, a sphere of radius <i>r</i>. Below, the sphere of radius <i>qi</i> in pseudo-Euclidean space: a two-sheeted hyperboloid, on each sheet of which the Lobachevsky plane is realised"},
+  {after:"The two models are equivalent.", who:"Klein disk → Poincaré models",
+   draw:videoProjections, link:{href:"#sb-projections", text:"Try it in the Sandbox →"},
+   note:"Animation from the Sandbox on this website; not in the thesis PDF",
+   caption:"Chords of the Klein disk are lifted onto a hemisphere, projected from <i>N</i> onto the Poincaré disk, where they become arcs, and from <i>E</i> onto the half-plane, where they become semicircles"}
 ];
+/* Animation for the card beside Section 2.4.4, recorded from the Sandbox (projections.js,
+   "Perpendiculars" example): light and dark versions follow the reader's theme. */
+function projTheme(){
+  const t=document.documentElement.getAttribute("data-theme");
+  if(t) return t==="dark" ? "dark" : "light";
+  return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+function videoProjections(){
+  const t=projTheme(), still=window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return '<video class="site-video" muted loop playsinline preload="metadata"'+(still?'':' autoplay')+
+    ' poster="img/klein-poincare-'+t+'.jpg" src="img/klein-poincare-'+t+'.mp4"'+
+    ' aria-label="Animation: chords of the Klein disk move onto the hemisphere, then onto the Poincaré disk as arcs and onto the half-plane as semicircles"></video>';
+}
+function watchProjVideos(root){
+  function swap(){
+    const t=projTheme();
+    root.querySelectorAll("video.site-video").forEach(function(v){
+      const src="img/klein-poincare-"+t+".mp4"; if(v.getAttribute("src")===src) return;
+      v.setAttribute("poster","img/klein-poincare-"+t+".jpg"); v.setAttribute("src",src);
+      if(v.hasAttribute("autoplay")){ const pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); }
+    });
+  }
+  try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",swap); }catch(e){}
+  new MutationObserver(swap).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+}
 function addSiteFigs(root){
   SITE_FIGS.forEach(function(sf){
     const p = Array.prototype.find.call(root.querySelectorAll(".book > p"), function(el){ return el.textContent.trim().indexOf(sf.after)===0; });
     if(!p) return;
     const f = document.createElement("figure");
     f.className="portrait site-fig";      // same place and size as the portraits: right column
-    f.innerHTML=sf.draw()+'<figcaption><span class="who">'+sf.who+'</span><span class="credit">'+sf.caption+'. Drawing for this website, not in the thesis PDF</span></figcaption>';
+    const img = sf.link ? '<a class="site-fig-img" href="'+sf.link.href+'" aria-label="'+sf.link.text.replace(/\s*→$/,"")+'">'+sf.draw()+'</a>' : sf.draw();
+    f.innerHTML=img+'<figcaption><span class="who">'+sf.who+'</span><span class="credit">'+sf.caption+'. '+(sf.note||'Drawing for this website, not in the thesis PDF')+'</span>'+
+      (sf.link ? '<a class="go" href="'+sf.link.href+'">'+sf.link.text+'</a>' : '')+'</figcaption>';
     p.insertAdjacentElement("beforebegin", f);
   });
 }
@@ -894,7 +1037,9 @@ CHAPTERS.forEach(function(ch){
 
 addPortraits(panels.ch2);
 addSiteFigs(panels.ch2);
+watchProjVideos(panels.ch2);
 if(window.Sandbox && panels.sandbox){ try{ window.Sandbox.mount(panels.sandbox); }catch(e){ console.error(e); } }
+if(window.Projections && panels.sandbox){ try{ window.Projections.mount(panels.sandbox); }catch(e){ console.error(e); } }
 document.querySelectorAll("[data-fig]").forEach(function(el){
   const f = FIGS[el.getAttribute("data-fig")];
   el.innerHTML = f ? f() : '<p class="fig-pending">This figure is in the thesis PDF; the web version is being drawn.</p>';
