@@ -130,7 +130,7 @@ function mount(root){
     controls.minDistance = 2; controls.maxDistance = 45; controls.update();
     const hl = new THREE.HemisphereLight(0xffffff, 0x6a7484, 0.95); hl.position.set(0,0,1); scene.add(hl);
     const dl = new THREE.DirectionalLight(0xffffff, 0.45); dl.position.set(3,-4,6); scene.add(dl);
-    ["surf","rims","edge","klein","hemi","disk","wall","move","rays","labels"].forEach(function(n){ groups[n] = new THREE.Group(); scene.add(groups[n]); });
+    ["surf","rims","edge","eprime","klein","hemi","disk","wall","move","rays","labels"].forEach(function(n){ groups[n] = new THREE.Group(); scene.add(groups[n]); });
 
     const flat = () => new THREE.MeshBasicMaterial({transparent:true, side:THREE.DoubleSide, depthWrite:false});
     mats.klein = flat(); mats.klein.opacity = 0.55;
@@ -185,6 +185,7 @@ function mount(root){
     if(!renderer) return; const g = groups.labels; clearGroup(g);
     g.add(makeLabel("N", [0.08,0,2.2], T.accent, 0.24));
     g.add(makeLabel("E", [1.12,0,1.14], T.accent, 0.24));
+    g.add(makeLabel("E′", [1.14,0,0.1], T.accent, 0.22));
     g.add(makeLabel("Klein disk", [0.62,-1.02,0.05], T.ink, 0.16));
     g.add(makeLabel("Poincaré disk", [1.15,-1.95,0.05], T.ink, 0.16));
     g.add(makeLabel("half-plane (plane x = −1)", [-1.02,-2.0,1.22], T.ink, 0.16));
@@ -196,7 +197,13 @@ function mount(root){
     mats.lower.color.set(T.sSphere); mats.upper.color.set(T.sSphere);
     mats.rimInk.color.set(T.ink); mats.rimMuted.color.set(T.muted); mats.rimAccent.color.set(T.accent);
     mats.point.color.set(T.ink); mats.pole.color.set(T.accent);
-    buildLabels(); buildRays();
+    buildLabels(); buildRays(); buildEPrime();
+  }
+  /* E' = (1,0,0): the point of the Klein disk that step 1 lifts to E; dashed segment E'E */
+  function buildEPrime(){
+    const g = groups.eprime; clearGroup(g);
+    g.add(dashed([1,0,0], [1,0,1], T.accent));
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.035,16,12), mats.pole); m.position.set(1,0,0); g.add(m);
   }
   function resize3D(){
     const w = host.clientWidth, h = host.clientHeight; if(!w || !h) return;
@@ -311,7 +318,7 @@ function mount(root){
     if(state.preview){ const a = M(state.preview[0]), b = M(state.preview[1]); ctx.setLineDash([6,5]); ctx.strokeStyle = T.muted; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); ctx.setLineDash([]); }
     const e = M([1,0]); ctx.beginPath(); ctx.arc(e[0],e[1],4.5,0,Math.PI*2); ctx.fillStyle = T.sheet; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = T.accent; ctx.stroke();
     ctx.fillStyle = T.accent; ctx.font = uiFont(600,12); ctx.textBaseline = "middle"; ctx.textAlign = "left";
-    ctx.fillText("below E", Math.min(e[0] + 7, w - 50), e[1] - 12);
+    ctx.font = uiFont(600,13); ctx.fillText("E′", Math.min(e[0] + 6, w - 16), e[1] - 12);
     const p = M(state.probe); dotAt(ctx, p[0], p[1]);
   }
   function drawPDisk(){
@@ -323,7 +330,7 @@ function mount(root){
     const p = M(toDisk(hemi(state.probe[0], state.probe[1]))); dotAt(ctx, p[0], p[1]);
   }
   /* Flat half-plane view: shows -hpHalf <= u <= hpHalf. The buttons zoom out, zoom in, or fit
-     all semicircles (the image of a chord ending at the point below E is a vertical ray, and
+     all semicircles (the image of a chord through E' is a vertical ray, and
      chords ending near that point give very large semicircles, so "Fit" is capped). */
   const HP_DEFAULT = 4.75, HP_MIN = 1.5, HP_MAX = 400;
   let hpHalf = HP_DEFAULT;
