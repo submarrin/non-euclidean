@@ -678,7 +678,6 @@ const SITE_FIGS = [
    caption:"Above, a sphere of radius <i>r</i>. Below, the sphere of radius <i>qi</i> in pseudo-Euclidean space: a two-sheeted hyperboloid, on each sheet of which the Lobachevsky plane is realised"},
   {after:"The two models are equivalent.", who:"Klein disk → Poincaré models",
    draw:videoProjections, link:{href:"#sb-projections", text:"Try it in the Sandbox →"},
-   note:"",
    caption:"Chords of the Klein disk are projected straight up onto a hemisphere, then from <i>N</i> onto the Poincaré disk, where they become arcs, and from <i>E</i> onto the half-plane, where they become semicircles"}
 ];
 /* Animation for the card beside Section 2.4.4, recorded from the Sandbox (projections.js,
@@ -713,7 +712,7 @@ function addSiteFigs(root){
     const f = document.createElement("figure");
     f.className="portrait site-fig";      // same place and size as the portraits: right column
     const img = sf.link ? '<a class="site-fig-img" href="'+sf.link.href+'" aria-label="'+sf.link.text.replace(/\s*→$/,"")+'">'+sf.draw()+'</a>' : sf.draw();
-    f.innerHTML=img+'<figcaption><span class="who">'+sf.who+'</span><span class="credit">'+sf.caption+'.'+(sf.note===""?"":' '+(sf.note||'Drawing for this website, not in the thesis PDF'))+'</span>'+
+    f.innerHTML=img+'<figcaption><span class="who">'+sf.who+'</span><span class="credit">'+sf.caption+'.'+(sf.note?' '+sf.note:'')+'</span>'+
       (sf.link ? '<a class="go" href="'+sf.link.href+'">'+sf.link.text+'</a>' : '')+'</figcaption>';
     p.insertAdjacentElement("beforebegin", f);
   });
