@@ -251,6 +251,8 @@ sup.fn a{color:var(--accent);text-decoration:none}
 .pj-layers legend{float:left;margin-right:.4rem;padding:0}
 .pj-layers label{display:inline-flex;gap:.35rem;align-items:center;cursor:pointer}
 .pj-layers input{accent-color:var(--accent)}
+.pj-zoom{margin:.5rem 0 0}
+.pj-zoom .sb-btn{min-width:2.2rem;justify-content:center}
 .pj-note{font-family:var(--f-ui);font-size:.8rem;color:var(--muted);margin:.55rem 0 0;line-height:1.45}
 .pj-formulas{grid-column:1/-1}
 .pj-fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:.2rem 2rem}
@@ -419,6 +421,11 @@ footer{max-width:84rem;margin:0 auto;padding:1.5rem 16px 2.5rem;border-top:1px s
       <canvas class="pj-flat pj-pdisk" aria-label="Image in the Poincaré disk"></canvas></section>
     <section class="sb-card"><h3>Half-plane (seen from <i>E</i>)</h3>
       <canvas class="pj-flat pj-hplane" aria-label="Image in the half-plane"></canvas>
+      <div class="sb-bar pj-zoom" role="group" aria-label="Zoom the half-plane view"><div class="grp">
+        <button class="sb-btn ghost" type="button" data-pj="hp-out" aria-label="Zoom out">−</button>
+        <button class="sb-btn ghost" type="button" data-pj="hp-in" aria-label="Zoom in">+</button>
+        <button class="sb-btn ghost" type="button" data-pj="hp-fit">Fit all</button>
+      </div></div>
       <p class="pj-note">The projection from <i>E</i> lands below the image of the equator. Here it is reflected in that line, so that it looks like the usual upper half-plane.</p></section>
     <section class="sb-card"><h3>Probe point</h3>
       <div class="sb-readout"><ul>

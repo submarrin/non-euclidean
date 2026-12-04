@@ -322,12 +322,30 @@ function mount(root){
     state.chords.forEach(function(ch){ ctx.strokeStyle = ch.color; ctx.lineWidth = 2.4; polyline(ctx, samples(ch.ends).map(q => M(toDisk(hemi(q[0],q[1])))), () => true); });
     const p = M(toDisk(hemi(state.probe[0], state.probe[1]))); dotAt(ctx, p[0], p[1]);
   }
+  /* Flat half-plane view: shows -hpHalf <= u <= hpHalf. The buttons zoom out, zoom in, or fit
+     all semicircles (the image of a chord ending at the point below E is a vertical ray, and
+     chords ending near that point give very large semicircles, so "Fit" is capped). */
+  const HP_DEFAULT = 4.75, HP_MIN = 1.5, HP_MAX = 400;
+  let hpHalf = HP_DEFAULT;
+  function hpFit(){
+    let m = HP_DEFAULT/1.1;
+    state.chords.forEach(function(ch){ ch.ends.forEach(function(e){
+      const uv = wallUV(toWall(hemi(e[0], e[1]))); if(uv && isFinite(uv[0])) m = Math.max(m, Math.abs(uv[0]));
+    }); });
+    const pr = wallUV(toWall(hemi(state.probe[0], state.probe[1]))); if(pr) m = Math.max(m, Math.abs(pr[0]), pr[1]);
+    return Math.min(HP_MAX, 1.1*m);
+  }
+  function tickStep(span){ const raw = span/8, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1,2,5,10].map(f => f*p).find(st => st >= raw); }
   function drawHPlane(){
     const o = prep(hc), ctx = o.ctx, w = o.w, h = o.h; if(w < 10) return;
-    const k = w/9.5, ox = w/2, oy = h - 22, M = uv => [ox + k*uv[0], oy - k*uv[1]];
+    const k = w/(2*hpHalf), ox = w/2, oy = h - 22, M = uv => [ox + k*uv[0], oy - k*uv[1]];
     ctx.fillStyle = T.fill; ctx.fillRect(0,0,w,oy);
     ctx.strokeStyle = T.rule; ctx.lineWidth = 1; ctx.fillStyle = T.muted; ctx.font = uiFont(400,11); ctx.textAlign = "center"; ctx.textBaseline = "top";
-    for(let u = -4; u <= 4; u++){ const x = M([u,0])[0]; ctx.beginPath(); ctx.moveTo(x,oy); ctx.lineTo(x,oy+4); ctx.stroke(); ctx.fillText(String(u).replace("-","−"), x, oy+6); }
+    const st = tickStep(2*hpHalf), dec = st < 1 ? 1 : 0;
+    for(let u = Math.ceil(-hpHalf/st)*st; u <= hpHalf + 1e-9; u += st){
+      const x = M([u,0])[0]; ctx.beginPath(); ctx.moveTo(x,oy); ctx.lineTo(x,oy+4); ctx.stroke();
+      ctx.fillText((Math.abs(u) < 1e-9 ? "0" : u.toFixed(dec)).replace("-","−"), x, oy+6);
+    }
     ctx.lineWidth = 1.5; ctx.strokeStyle = T.ink; ctx.beginPath(); ctx.moveTo(0,oy); ctx.lineTo(w,oy); ctx.stroke();
     ctx.textAlign = "right"; ctx.textBaseline = "top"; ctx.fillStyle = T.accent; ctx.font = uiFont(600,12); ctx.fillText("∞ (image of E) is above", w - 8, 6);
     ctx.save(); ctx.beginPath(); ctx.rect(0,0,w,oy+1); ctx.clip();
@@ -346,6 +364,9 @@ function mount(root){
     $('[data-pj-out="w"]').textContent = W ? "(" + f3(W[0]) + ", " + f3(W[1]) + ")" : "∞";
   }
   function drawFlat(){ drawKlein(); drawPDisk(); drawHPlane(); readout(); }
+  $('[data-pj="hp-out"]').addEventListener("click", function(){ hpHalf = Math.min(HP_MAX, hpHalf*1.6); drawHPlane(); });
+  $('[data-pj="hp-in"]').addEventListener("click", function(){ hpHalf = Math.max(HP_MIN, hpHalf/1.6); drawHPlane(); });
+  $('[data-pj="hp-fit"]').addEventListener("click", function(){ hpHalf = hpFit(); drawHPlane(); });
   function refreshAll(){ buildStatic(); buildRays(); buildMove(); setVisibility(); drawFlat(); }
 
   /* ---------------- drawing on the Klein disk ---------------- */
