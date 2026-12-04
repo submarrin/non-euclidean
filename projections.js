@@ -21,7 +21,8 @@
 const THREE_SRC = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
 const ORBIT_SRC = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js";
 const COLORS = ["#B8434F","#2F7EA1","#C98A2E","#3D8A5A","#7A5FAE","#A85C2A","#2A8C80"];
-const U = 3.2, V = 4.2;                       // half-plane window in 3D: |y| <= U, 1-V <= z <= 1
+const U0 = 3.2;                               // half-plane window in 3D: |y| <= U, 1-V <= z <= 1;
+let U = U0, V = U0 + 1;                       // it grows when the camera moves away (see fitWall)
 const RK = 0.016, RH = 0.016, RD = 0.018, RW = 0.018, RM = 0.024;   // tube radii
 
 /* ---------------- geometry ---------------- */
@@ -126,10 +127,10 @@ function mount(root){
     controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.target.set(-0.15,0,0.45);
     controls.enableDamping = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    controls.minDistance = 2; controls.maxDistance = 20; controls.update();
+    controls.minDistance = 2; controls.maxDistance = 45; controls.update();
     const hl = new THREE.HemisphereLight(0xffffff, 0x6a7484, 0.95); hl.position.set(0,0,1); scene.add(hl);
     const dl = new THREE.DirectionalLight(0xffffff, 0.45); dl.position.set(3,-4,6); scene.add(dl);
-    ["surf","rims","klein","hemi","disk","wall","move","rays","labels"].forEach(function(n){ groups[n] = new THREE.Group(); scene.add(groups[n]); });
+    ["surf","rims","edge","eprime","klein","hemi","disk","wall","move","rays","labels"].forEach(function(n){ groups[n] = new THREE.Group(); scene.add(groups[n]); });
 
     const flat = () => new THREE.MeshBasicMaterial({transparent:true, side:THREE.DoubleSide, depthWrite:false});
     mats.klein = flat(); mats.klein.opacity = 0.55;
@@ -146,26 +147,45 @@ function mount(root){
     const lo = new THREE.Mesh(lg, mats.lower); lo.renderOrder = 3; S.add(lo);
     const ug = new THREE.SphereGeometry(1,64,24,0,Math.PI*2,0,Math.PI/2); ug.rotateX(Math.PI/2); ug.translate(0,0,1);
     S.add(new THREE.Mesh(ug, mats.upper));
-    const wg = new THREE.BufferGeometry();
-    wg.setAttribute("position", new THREE.Float32BufferAttribute([-1,-U,1-V, -1,U,1-V, -1,U,1, -1,-U,1], 3)); wg.setIndex([0,1,2, 0,2,3]);
-    const wm = new THREE.Mesh(wg, mats.wall); wm.renderOrder = 1; S.add(wm);
+    wallGeom = new THREE.BufferGeometry();
+    wallGeom.setAttribute("position", new THREE.Float32BufferAttribute(new Array(12).fill(0), 3)); wallGeom.setIndex([0,1,2, 0,2,3]);
+    const wm = new THREE.Mesh(wallGeom, mats.wall); wm.renderOrder = 1; S.add(wm);
 
     const R = groups.rims;
     circleTube(0,0,0.003,1,0.009,mats.rimInk,R);
     circleTube(0,0,0.003,2,0.009,mats.rimMuted,R);
     circleTube(0,0,1,1,0.011,mats.rimAccent,R);
-    tubeRun([[-1+0.003,-U,1],[-1+0.003,U,1]], 0.011, mats.rimAccent, R);
     [[0,0,2],[1,0,1]].forEach(function(p){ const m = new THREE.Mesh(new THREE.SphereGeometry(0.045,20,14), mats.pole); m.position.set(p[0],p[1],p[2]); R.add(m); });
 
+    wallLevel = -1; fitWall();
+    controls.addEventListener("change", fitWall);
     applyTheme3D(); buildStatic(); buildMove(); setVisibility();
     if("ResizeObserver" in window) new ResizeObserver(resize3D).observe(host);
     window.addEventListener("resize", resize3D); resize3D();
     requestAnimationFrame(loop);
   }
+  /* The part of the plane x = -1 that is drawn: |y| <= U, 1 - V <= z <= 1. It grows with the
+     camera distance (in steps of 15%), so that zooming out shows more of each semicircle. */
+  let wallGeom = null, wallLevel = 0;
+  function buildWallFrame(){
+    const a = wallGeom.attributes.position;
+    [[-1,-U,1-V],[-1,U,1-V],[-1,U,1],[-1,-U,1]].forEach(function(p,i){ a.setXYZ(i, p[0], p[1], p[2]); });
+    a.needsUpdate = true; wallGeom.computeBoundingSphere();
+    clearGroup(groups.edge);
+    tubeRun([[-1+0.003,-U,1],[-1+0.003,U,1]], 0.011, mats.rimAccent, groups.edge);
+  }
+  function fitWall(){
+    const d = camera.position.distanceTo(controls.target);
+    const level = Math.max(0, Math.round(Math.log(0.65*d/U0)/Math.log(1.15)));
+    if(level === wallLevel) return;
+    wallLevel = level; U = U0*Math.pow(1.15, level); V = U + 1;
+    buildWallFrame(); buildStatic(); buildRays(); buildMove();
+  }
   function buildLabels(){
     if(!renderer) return; const g = groups.labels; clearGroup(g);
     g.add(makeLabel("N", [0.08,0,2.2], T.accent, 0.24));
     g.add(makeLabel("E", [1.12,0,1.14], T.accent, 0.24));
+    g.add(makeLabel("E′", [1.14,0,0.1], T.accent, 0.22));
     g.add(makeLabel("Klein disk", [0.62,-1.02,0.05], T.ink, 0.16));
     g.add(makeLabel("Poincaré disk", [1.15,-1.95,0.05], T.ink, 0.16));
     g.add(makeLabel("half-plane (plane x = −1)", [-1.02,-2.0,1.22], T.ink, 0.16));
@@ -177,7 +197,13 @@ function mount(root){
     mats.lower.color.set(T.sSphere); mats.upper.color.set(T.sSphere);
     mats.rimInk.color.set(T.ink); mats.rimMuted.color.set(T.muted); mats.rimAccent.color.set(T.accent);
     mats.point.color.set(T.ink); mats.pole.color.set(T.accent);
-    buildLabels(); buildRays();
+    buildLabels(); buildRays(); buildEPrime();
+  }
+  /* E' = (1,0,0): the point of the Klein disk that step 1 projects straight up to E; dashed segment E'E */
+  function buildEPrime(){
+    const g = groups.eprime; clearGroup(g);
+    g.add(dashed([1,0,0], [1,0,1], T.accent));
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.035,16,12), mats.pole); m.position.set(1,0,0); g.add(m);
   }
   function resize3D(){
     const w = host.clientWidth, h = host.clientHeight; if(!w || !h) return;
@@ -292,7 +318,7 @@ function mount(root){
     if(state.preview){ const a = M(state.preview[0]), b = M(state.preview[1]); ctx.setLineDash([6,5]); ctx.strokeStyle = T.muted; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); ctx.setLineDash([]); }
     const e = M([1,0]); ctx.beginPath(); ctx.arc(e[0],e[1],4.5,0,Math.PI*2); ctx.fillStyle = T.sheet; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = T.accent; ctx.stroke();
     ctx.fillStyle = T.accent; ctx.font = uiFont(600,12); ctx.textBaseline = "middle"; ctx.textAlign = "left";
-    ctx.fillText("below E", Math.min(e[0] + 7, w - 50), e[1] - 12);
+    ctx.font = uiFont(600,13); ctx.fillText("E′", Math.min(e[0] + 6, w - 16), e[1] - 12);
     const p = M(state.probe); dotAt(ctx, p[0], p[1]);
   }
   function drawPDisk(){
@@ -303,12 +329,30 @@ function mount(root){
     state.chords.forEach(function(ch){ ctx.strokeStyle = ch.color; ctx.lineWidth = 2.4; polyline(ctx, samples(ch.ends).map(q => M(toDisk(hemi(q[0],q[1])))), () => true); });
     const p = M(toDisk(hemi(state.probe[0], state.probe[1]))); dotAt(ctx, p[0], p[1]);
   }
+  /* Flat half-plane view: shows -hpHalf <= u <= hpHalf. The buttons zoom out, zoom in, or fit
+     all semicircles (the image of a chord through E' is a vertical ray, and
+     chords ending near that point give very large semicircles, so "Fit" is capped). */
+  const HP_DEFAULT = 4.75, HP_MIN = 1.5, HP_MAX = 400;
+  let hpHalf = HP_DEFAULT;
+  function hpFit(){
+    let m = HP_DEFAULT/1.1;
+    state.chords.forEach(function(ch){ ch.ends.forEach(function(e){
+      const uv = wallUV(toWall(hemi(e[0], e[1]))); if(uv && isFinite(uv[0])) m = Math.max(m, Math.abs(uv[0]));
+    }); });
+    const pr = wallUV(toWall(hemi(state.probe[0], state.probe[1]))); if(pr) m = Math.max(m, Math.abs(pr[0]), pr[1]);
+    return Math.min(HP_MAX, 1.1*m);
+  }
+  function tickStep(span){ const raw = span/8, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1,2,5,10].map(f => f*p).find(st => st >= raw); }
   function drawHPlane(){
     const o = prep(hc), ctx = o.ctx, w = o.w, h = o.h; if(w < 10) return;
-    const k = w/9.5, ox = w/2, oy = h - 22, M = uv => [ox + k*uv[0], oy - k*uv[1]];
+    const k = w/(2*hpHalf), ox = w/2, oy = h - 22, M = uv => [ox + k*uv[0], oy - k*uv[1]];
     ctx.fillStyle = T.fill; ctx.fillRect(0,0,w,oy);
     ctx.strokeStyle = T.rule; ctx.lineWidth = 1; ctx.fillStyle = T.muted; ctx.font = uiFont(400,11); ctx.textAlign = "center"; ctx.textBaseline = "top";
-    for(let u = -4; u <= 4; u++){ const x = M([u,0])[0]; ctx.beginPath(); ctx.moveTo(x,oy); ctx.lineTo(x,oy+4); ctx.stroke(); ctx.fillText(String(u).replace("-","−"), x, oy+6); }
+    const st = tickStep(2*hpHalf), dec = st < 1 ? 1 : 0;
+    for(let u = Math.ceil(-hpHalf/st)*st; u <= hpHalf + 1e-9; u += st){
+      const x = M([u,0])[0]; ctx.beginPath(); ctx.moveTo(x,oy); ctx.lineTo(x,oy+4); ctx.stroke();
+      ctx.fillText((Math.abs(u) < 1e-9 ? "0" : u.toFixed(dec)).replace("-","−"), x, oy+6);
+    }
     ctx.lineWidth = 1.5; ctx.strokeStyle = T.ink; ctx.beginPath(); ctx.moveTo(0,oy); ctx.lineTo(w,oy); ctx.stroke();
     ctx.textAlign = "right"; ctx.textBaseline = "top"; ctx.fillStyle = T.accent; ctx.font = uiFont(600,12); ctx.fillText("∞ (image of E) is above", w - 8, 6);
     ctx.save(); ctx.beginPath(); ctx.rect(0,0,w,oy+1); ctx.clip();
@@ -327,6 +371,9 @@ function mount(root){
     $('[data-pj-out="w"]').textContent = W ? "(" + f3(W[0]) + ", " + f3(W[1]) + ")" : "∞";
   }
   function drawFlat(){ drawKlein(); drawPDisk(); drawHPlane(); readout(); }
+  $('[data-pj="hp-out"]').addEventListener("click", function(){ hpHalf = Math.min(HP_MAX, hpHalf*1.6); drawHPlane(); });
+  $('[data-pj="hp-in"]').addEventListener("click", function(){ hpHalf = Math.max(HP_MIN, hpHalf/1.6); drawHPlane(); });
+  $('[data-pj="hp-fit"]').addEventListener("click", function(){ hpHalf = hpFit(); drawHPlane(); });
   function refreshAll(){ buildStatic(); buildRays(); buildMove(); setVisibility(); drawFlat(); }
 
   /* ---------------- drawing on the Klein disk ---------------- */

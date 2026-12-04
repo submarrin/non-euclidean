@@ -43,3 +43,5 @@ fallback the page shows a short "being drawn" note. Prefer extending the convert
 - Portraits: public domain, with a credit line (Bolyai: CC BY-SA 3.0, kept with attribution).
 - Images that are on the website but not in the thesis PDF go in the right-hand portrait column, at portrait size
   (`PORTRAITS`, or `SITE_FIGS` for drawings beside a paragraph), never as full-width figures in the text.
+- Captions do not say that something is "not in the thesis PDF" or "for this website": the readers are students,
+  who do not read the thesis (author, 2026-12-04).
