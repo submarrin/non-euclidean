@@ -395,7 +395,7 @@ footer{max-width:84rem;margin:0 auto;padding:1.5rem 16px 2.5rem;border-top:1px s
       <button class="sb-btn" type="button" data-pj-preset="perpendiculars">Perpendiculars</button>
       <button class="sb-btn" type="button" data-pj-preset="pencil">Chords through <i>E</i>′</button>
     </div></div>
-    <p class="pj-note"><i>E</i>′ = (1, 0) is the point of the Klein disk that step 1 lifts to <i>E</i>: <i>E</i> is the projection of <i>E</i>′ onto the hemisphere. The chords through <i>E</i>′ become vertical rays in the half-plane, because the projection from <i>E</i> sends <i>E</i> to ∞.</p>
+    <p class="pj-note"><i>E</i>′ = (1, 0) is the point of the Klein disk directly under <i>E</i>: step 1 projects it straight up to <i>E</i>. The chords through <i>E</i>′ become vertical rays in the half-plane, because the projection from <i>E</i> sends <i>E</i> to ∞.</p>
   </div>
   <div class="sb-stage">
     <div class="pj-scene" aria-label="3D view of the construction: drag to turn, scroll or pinch to zoom"><p class="pj-note">Loading the 3D view…</p></div>
@@ -678,8 +678,8 @@ const SITE_FIGS = [
    caption:"Above, a sphere of radius <i>r</i>. Below, the sphere of radius <i>qi</i> in pseudo-Euclidean space: a two-sheeted hyperboloid, on each sheet of which the Lobachevsky plane is realised"},
   {after:"The two models are equivalent.", who:"Klein disk → Poincaré models",
    draw:videoProjections, link:{href:"#sb-projections", text:"Try it in the Sandbox →"},
-   note:"Animation from the Sandbox on this website; not in the thesis PDF",
-   caption:"Chords of the Klein disk are lifted onto a hemisphere, projected from <i>N</i> onto the Poincaré disk, where they become arcs, and from <i>E</i> onto the half-plane, where they become semicircles"}
+   note:"",
+   caption:"Chords of the Klein disk are projected straight up onto a hemisphere, then from <i>N</i> onto the Poincaré disk, where they become arcs, and from <i>E</i> onto the half-plane, where they become semicircles"}
 ];
 /* Animation for the card beside Section 2.4.4, recorded from the Sandbox (projections.js,
    "Perpendiculars" example): light and dark versions follow the reader's theme. */
@@ -713,7 +713,7 @@ function addSiteFigs(root){
     const f = document.createElement("figure");
     f.className="portrait site-fig";      // same place and size as the portraits: right column
     const img = sf.link ? '<a class="site-fig-img" href="'+sf.link.href+'" aria-label="'+sf.link.text.replace(/\s*→$/,"")+'">'+sf.draw()+'</a>' : sf.draw();
-    f.innerHTML=img+'<figcaption><span class="who">'+sf.who+'</span><span class="credit">'+sf.caption+'. '+(sf.note||'Drawing for this website, not in the thesis PDF')+'</span>'+
+    f.innerHTML=img+'<figcaption><span class="who">'+sf.who+'</span><span class="credit">'+sf.caption+'.'+(sf.note===""?"":' '+(sf.note||'Drawing for this website, not in the thesis PDF'))+'</span>'+
       (sf.link ? '<a class="go" href="'+sf.link.href+'">'+sf.link.text+'</a>' : '')+'</figcaption>';
     p.insertAdjacentElement("beforebegin", f);
   });

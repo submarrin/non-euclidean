@@ -199,7 +199,7 @@ function mount(root){
     mats.point.color.set(T.ink); mats.pole.color.set(T.accent);
     buildLabels(); buildRays(); buildEPrime();
   }
-  /* E' = (1,0,0): the point of the Klein disk that step 1 lifts to E; dashed segment E'E */
+  /* E' = (1,0,0): the point of the Klein disk that step 1 projects straight up to E; dashed segment E'E */
   function buildEPrime(){
     const g = groups.eprime; clearGroup(g);
     g.add(dashed([1,0,0], [1,0,1], T.accent));
