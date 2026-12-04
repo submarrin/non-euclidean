@@ -771,7 +771,7 @@ if(window.Projections && panels.sandbox){ try{ window.Projections.mount(panels.s
 document.querySelectorAll("[data-fig]").forEach(function(el){
   const f = FIGS[el.getAttribute("data-fig")];
   el.innerHTML = f ? f() : '<p class="fig-pending">This figure is being drawn.</p>';
-  if(el.hasAttribute("data-fig-stale")) el.insertAdjacentHTML("beforeend",'<p class="fig-pending">This figure was changed in the thesis; the web drawing may still show the previous version.</p>');
+  if(el.hasAttribute("data-fig-stale")) el.insertAdjacentHTML("beforeend",'<p class="fig-pending">This drawing may not be up to date yet.</p>');
 });
 
 /* table of contents for chapter 2 */
