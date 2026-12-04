@@ -234,6 +234,7 @@ function mount(root){
     groups.wall.visible = cb("wall") && (!mv || s >= 3);
     groups.rays.visible = cb("rays");
     groups.surf.visible = cb("surf");
+    groups.labels.visible = cb("labels");
   }
   function loop(){
     if(state.playing) stepPlay(performance.now());

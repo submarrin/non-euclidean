@@ -259,6 +259,7 @@ sup.fn a{color:var(--accent);text-decoration:none}
 .pj-formulas .math-display{margin:.1rem 0 .7rem}
 .sb-readout .pj-v{font-family:var(--f-ui);white-space:nowrap}
 .site-fig a.site-fig-img{display:block}
+.site-fig video{display:block;width:100%;height:auto;aspect-ratio:1/1;background:var(--sheet);border:1px solid var(--rule);border-radius:3px}
 .site-fig .go{display:inline-block;margin-top:.35rem;font-weight:600;font-size:.75rem;color:var(--accent);text-decoration:none}
 .site-fig .go:hover{text-decoration:underline}
 
@@ -410,6 +411,7 @@ footer{max-width:84rem;margin:0 auto;padding:1.5rem 16px 2.5rem;border-top:1px s
       <label><input type="checkbox" data-pj-layer="wall" checked> Half-plane</label>
       <label><input type="checkbox" data-pj-layer="rays" checked> Probe rays</label>
       <label><input type="checkbox" data-pj-layer="surf" checked> Surfaces</label>
+      <label><input type="checkbox" data-pj-layer="labels" checked> Labels</label>
     </fieldset>
   </div>
   <div class="proj-outs">
@@ -666,28 +668,35 @@ const SITE_FIGS = [
   {after:"Consistency.", who:"Radius <i>r</i> → radius <i>qi</i>",
    draw:function(){ return figSphere()+'<span class="sub-arrow"><i>r</i> → <i>qi</i></span>'+figHyperboloid(); },
    caption:"Above, a sphere of radius <i>r</i>. Below, the sphere of radius <i>qi</i> in pseudo-Euclidean space: a two-sheeted hyperboloid, on each sheet of which the Lobachevsky plane is realised"},
-  {after:"is a bijection of the disk onto the upper half-plane", who:"Klein disk → hemisphere → Poincaré models",
-   draw:figProjections, link:{href:"#sb-projections", text:"Try it in the Sandbox →"},
-   note:"Interactive, on this website only; not in the thesis PDF",
-   caption:"Draw chords on the Klein disk and follow them onto the hemisphere, the Poincaré disk and the half-plane"}
+  {after:"The two models are equivalent.", who:"Klein disk → Poincaré models",
+   draw:videoProjections, link:{href:"#sb-projections", text:"Try it in the Sandbox →"},
+   note:"Animation from the Sandbox on this website; not in the thesis PDF",
+   caption:"Chords of the Klein disk are lifted onto a hemisphere, projected from <i>N</i> onto the Poincaré disk, where they become arcs, and from <i>E</i> onto the half-plane, where they become semicircles"}
 ];
-/* small sketch for the card beside Section 2.4.4: the Klein disk inside the Poincaré disk,
-   the sphere resting on the plane, N, E, and one ray from N */
-function figProjections(){
-  let s='<svg viewBox="0 0 180 160" role="img" aria-label="Sketch: the Klein disk, the hemisphere above it, and a projection ray from the north pole N">';
-  s+='<ellipse cx="90" cy="128" rx="82" ry="22" fill="var(--fig-fill)" stroke="var(--fig-3)" stroke-width="1.5"/>';
-  s+='<ellipse cx="90" cy="128" rx="41" ry="11" fill="var(--sheet)" stroke="var(--fig-1)" stroke-width="1.5"/>';
-  s+='<path d="M49,88 A41,41 0 0 1 131,88" fill="none" stroke="var(--fig-3)" stroke-width="1" stroke-dasharray="3 3"/>';
-  s+='<path d="M49,88 A41,41 0 0 0 131,88" fill="var(--fig-fill)" fill-opacity=".55" stroke="var(--fig-1)" stroke-width="1.5"/>';
-  s+='<ellipse cx="90" cy="88" rx="41" ry="11" fill="none" stroke="var(--fig-2)" stroke-width="2"/>';
-  s+='<path d="M54.5,133.5 L125.5,133.5" stroke="var(--fig-2)" stroke-width="2.4" stroke-linecap="round"/>';
-  s+='<path d="M54.5,93.5 Q90,162.5 125.5,93.5" fill="none" stroke="var(--fig-2)" stroke-width="2.4" stroke-linecap="round"/>';
-  s+='<path d="M90,133.5 L90,128" stroke="var(--fig-1)" stroke-width="1.2" stroke-dasharray="2 2"/>';
-  s+='<path d="M90,47 L58,142" stroke="var(--fig-1)" stroke-width="1.2" stroke-dasharray="4 3"/>';
-  s+='<circle cx="90" cy="47" r="3.5" fill="var(--fig-2)"/><circle cx="131" cy="88" r="3.5" fill="var(--fig-2)"/>';
-  s+='<text x="97" y="45" font-size="15" font-style="italic" fill="var(--fig-1)">N</text>';
-  s+='<text x="137" y="86" font-size="15" font-style="italic" fill="var(--fig-1)">E</text>';
-  return s+'</svg>';
+/* Animation for the card beside Section 2.4.4, recorded from the Sandbox (projections.js,
+   "Perpendiculars" example): light and dark versions follow the reader's theme. */
+function projTheme(){
+  const t=document.documentElement.getAttribute("data-theme");
+  if(t) return t==="dark" ? "dark" : "light";
+  return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+function videoProjections(){
+  const t=projTheme(), still=window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return '<video class="site-video" muted loop playsinline preload="metadata"'+(still?'':' autoplay')+
+    ' poster="img/klein-poincare-'+t+'.jpg" src="img/klein-poincare-'+t+'.mp4"'+
+    ' aria-label="Animation: chords of the Klein disk move onto the hemisphere, then onto the Poincaré disk as arcs and onto the half-plane as semicircles"></video>';
+}
+function watchProjVideos(root){
+  function swap(){
+    const t=projTheme();
+    root.querySelectorAll("video.site-video").forEach(function(v){
+      const src="img/klein-poincare-"+t+".mp4"; if(v.getAttribute("src")===src) return;
+      v.setAttribute("poster","img/klein-poincare-"+t+".jpg"); v.setAttribute("src",src);
+      if(v.hasAttribute("autoplay")){ const pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); }
+    });
+  }
+  try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",swap); }catch(e){}
+  new MutationObserver(swap).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 }
 function addSiteFigs(root){
   SITE_FIGS.forEach(function(sf){
@@ -749,6 +758,7 @@ CHAPTERS.forEach(function(ch){
 
 addPortraits(panels.ch2);
 addSiteFigs(panels.ch2);
+watchProjVideos(panels.ch2);
 if(window.Sandbox && panels.sandbox){ try{ window.Sandbox.mount(panels.sandbox); }catch(e){ console.error(e); } }
 if(window.Projections && panels.sandbox){ try{ window.Projections.mount(panels.sandbox); }catch(e){ console.error(e); } }
 document.querySelectorAll("[data-fig]").forEach(function(el){
