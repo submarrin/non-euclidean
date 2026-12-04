@@ -253,6 +253,8 @@ sup.fn a{color:var(--accent);text-decoration:none}
 .pj-layers legend{float:left;margin-right:.4rem;padding:0}
 .pj-layers label{display:inline-flex;gap:.35rem;align-items:center;cursor:pointer}
 .pj-layers input{accent-color:var(--accent)}
+.pj-zoom{margin:.5rem 0 0}
+.pj-zoom .sb-btn{min-width:2.2rem;justify-content:center}
 .pj-note{font-family:var(--f-ui);font-size:.8rem;color:var(--muted);margin:.55rem 0 0;line-height:1.45}
 .pj-formulas{grid-column:1/-1}
 .pj-fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:.2rem 2rem}
@@ -670,8 +672,9 @@ footer{max-width:84rem;margin:0 auto;padding:1.5rem 16px 2.5rem;border-top:1px s
     <div class="sb-bar" style="margin-top:.6rem"><div class="grp">
       <button class="sb-btn" type="button" data-pj-preset="parallels">Parallels</button>
       <button class="sb-btn" type="button" data-pj-preset="perpendiculars">Perpendiculars</button>
-      <button class="sb-btn" type="button" data-pj-preset="pencil">Chords ending below <i>E</i></button>
+      <button class="sb-btn" type="button" data-pj-preset="pencil">Chords through <i>E</i>′</button>
     </div></div>
+    <p class="pj-note"><i>E</i>′ = (1, 0) is the point of the Klein disk directly under <i>E</i>: step 1 projects it straight up to <i>E</i>. The chords through <i>E</i>′ become vertical rays in the half-plane, because the projection from <i>E</i> sends <i>E</i> to ∞.</p>
   </div>
   <div class="sb-stage">
     <div class="pj-scene" aria-label="3D view of the construction: drag to turn, scroll or pinch to zoom"><p class="pj-note">Loading the 3D view…</p></div>
@@ -698,6 +701,11 @@ footer{max-width:84rem;margin:0 auto;padding:1.5rem 16px 2.5rem;border-top:1px s
       <canvas class="pj-flat pj-pdisk" aria-label="Image in the Poincaré disk"></canvas></section>
     <section class="sb-card"><h3>Half-plane (seen from <i>E</i>)</h3>
       <canvas class="pj-flat pj-hplane" aria-label="Image in the half-plane"></canvas>
+      <div class="sb-bar pj-zoom" role="group" aria-label="Zoom the half-plane view"><div class="grp">
+        <button class="sb-btn ghost" type="button" data-pj="hp-out" aria-label="Zoom out">−</button>
+        <button class="sb-btn ghost" type="button" data-pj="hp-in" aria-label="Zoom in">+</button>
+        <button class="sb-btn ghost" type="button" data-pj="hp-fit">Fit all</button>
+      </div></div>
       <p class="pj-note">The projection from <i>E</i> lands below the image of the equator. Here it is reflected in that line, so that it looks like the usual upper half-plane.</p></section>
     <section class="sb-card"><h3>Probe point</h3>
       <div class="sb-readout"><ul>
@@ -949,8 +957,7 @@ const SITE_FIGS = [
    caption:"Above, a sphere of radius <i>r</i>. Below, the sphere of radius <i>qi</i> in pseudo-Euclidean space: a two-sheeted hyperboloid, on each sheet of which the Lobachevsky plane is realised"},
   {after:"The two models are equivalent.", who:"Klein disk → Poincaré models",
    draw:videoProjections, link:{href:"#sb-projections", text:"Try it in the Sandbox →"},
-   note:"Animation from the Sandbox on this website; not in the thesis PDF",
-   caption:"Chords of the Klein disk are lifted onto a hemisphere, projected from <i>N</i> onto the Poincaré disk, where they become arcs, and from <i>E</i> onto the half-plane, where they become semicircles"}
+   caption:"Chords of the Klein disk are projected straight up onto a hemisphere, then from <i>N</i> onto the Poincaré disk, where they become arcs, and from <i>E</i> onto the half-plane, where they become semicircles"}
 ];
 /* Animation for the card beside Section 2.4.4, recorded from the Sandbox (projections.js,
    "Perpendiculars" example): light and dark versions follow the reader's theme. */
@@ -984,7 +991,7 @@ function addSiteFigs(root){
     const f = document.createElement("figure");
     f.className="portrait site-fig";      // same place and size as the portraits: right column
     const img = sf.link ? '<a class="site-fig-img" href="'+sf.link.href+'" aria-label="'+sf.link.text.replace(/\s*→$/,"")+'">'+sf.draw()+'</a>' : sf.draw();
-    f.innerHTML=img+'<figcaption><span class="who">'+sf.who+'</span><span class="credit">'+sf.caption+'. '+(sf.note||'Drawing for this website, not in the thesis PDF')+'</span>'+
+    f.innerHTML=img+'<figcaption><span class="who">'+sf.who+'</span><span class="credit">'+sf.caption+'.'+(sf.note?' '+sf.note:'')+'</span>'+
       (sf.link ? '<a class="go" href="'+sf.link.href+'">'+sf.link.text+'</a>' : '')+'</figcaption>';
     p.insertAdjacentElement("beforebegin", f);
   });
@@ -1042,8 +1049,8 @@ if(window.Sandbox && panels.sandbox){ try{ window.Sandbox.mount(panels.sandbox);
 if(window.Projections && panels.sandbox){ try{ window.Projections.mount(panels.sandbox); }catch(e){ console.error(e); } }
 document.querySelectorAll("[data-fig]").forEach(function(el){
   const f = FIGS[el.getAttribute("data-fig")];
-  el.innerHTML = f ? f() : '<p class="fig-pending">This figure is in the thesis PDF; the web version is being drawn.</p>';
-  if(el.hasAttribute("data-fig-stale")) el.insertAdjacentHTML("beforeend",'<p class="fig-pending">This figure was changed in the thesis; the web drawing may still show the previous version.</p>');
+  el.innerHTML = f ? f() : '<p class="fig-pending">This figure is being drawn.</p>';
+  if(el.hasAttribute("data-fig-stale")) el.insertAdjacentHTML("beforeend",'<p class="fig-pending">This drawing may not be up to date yet.</p>');
 });
 
 /* table of contents for chapter 2 */
