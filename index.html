@@ -127,6 +127,10 @@ math[display="block"]{font-size:1.12em}
 .hnote .hn-title{font-family:var(--f-ui);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--accent);margin:0 0 .45rem}
 .hnote .hn-title em{text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--ink);font-family:var(--f-body);font-weight:600;font-style:italic;margin-left:.3rem}
 .hnote p:last-child{margin-bottom:0}
+.proof{margin:0 0 1.4rem}
+.proof .proof-head{font-style:italic}
+.proof .qed{float:right;color:var(--muted);margin-left:1rem}
+.xref-off{color:inherit}
 .authorview{color:var(--muted)}
 
 a.cite{position:relative;display:inline;font-family:var(--f-ui);font-size:.62em;font-weight:600;vertical-align:super;line-height:0;margin-left:1px;color:var(--accent);text-decoration:none;cursor:pointer}
@@ -328,7 +332,7 @@ footer{max-width:84rem;margin:0 auto;padding:1.5rem 16px 2.5rem;border-top:1px s
 
 <p>The fifth postulate <a class="xref" href="#E5">(E5)</a> is longer and structurally different from the first four. Euclid himself appears not to have quite trusted it: he postponed using it in a proof for as long as possible, until his 29th proposition <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 148]" aria-label="Citation [Gre93, p. 148]">c</a>. The theorems that can be proved without it form what is now called <em>neutral</em> (or <em>absolute</em>) geometry: all theorems that follow from the axioms of incidence, betweenness, congruence and continuity alone, without the axiom of parallelism <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 116]" aria-label="Citation [Gre93, p. 116]">c</a>.</p>
 
-<aside class="hnote" id="rem-playfair">
+<aside class="hnote box-remark" id="rem-playfair">
   <p class="hn-title">Remark 2.1 <em>Playfair’s Axiom</em></p>
   <p>The most convenient modern form of <a class="xref" href="#E5">(E5)</a> is <em>Playfair’s axiom</em> (in Hilbert’s system, the <em>parallel postulate</em>): <i>through a given point not on a given line, there exists exactly one line parallel to the given line.</i> In neutral geometry it is logically equivalent to <a class="xref" href="#E5">(E5)</a> <a class="cite" href="#bib-Gre93" data-cite="[Gre93, Thm. 4.5, pp. 128–129]" aria-label="Citation [Gre93, Thm. 4.5, pp. 128–129]">c</a>.</p>
 </aside>
@@ -564,9 +568,15 @@ footer{max-width:84rem;margin:0 auto;padding:1.5rem 16px 2.5rem;border-top:1px s
 
 <p>Lorenz’s statement remains equivalent to Euclid’s postulate even when Archimedes’ postulate is dropped, but the statement that the angle sum of every triangle is $180^\circ$ does not <a class="cite" href="#bib-Bon12" data-cite="[Bon12, p. 120]" aria-label="Citation [Bon12, p. 120]">c</a>. Max Dehn showed this in 1900, in a study Hilbert had suggested: without Archimedes’ axiom there is a <em>semi-Euclidean</em> geometry in which every triangle has angle sum $180^\circ$, yet infinitely many lines through a point do not meet a given line <a class="cite" href="#bib-Hil02" data-cite="[Hil02, pp. 80–81]" data-more="[[&quot;#bib-Bon12&quot;, &quot;[Bon12, pp. 120–121]&quot;]]" aria-label="Citations [Hil02, pp. 80–81], [Bon12, pp. 120–121]">c</a>. Dehn also built a “non-legendrian” geometry, with infinitely many parallels and angle sums greater than $180^\circ$; it shows that the Saccheri–Legendre theorem (<a class="xref" href="#s2-2-4">Section 2.2.4</a>) cannot be proved without Archimedes’ axiom <a class="cite" href="#bib-Hil02" data-cite="[Hil02, p. 81]" aria-label="Citation [Hil02, p. 81]">c</a>.</p>
 
-<p><em>Note.</em> The following sections are in progress.</p>
-
 <h2 class="sec" id="s2-6" data-key="sec:history_classroom"><span class="no">2.6</span>From History to the Classroom</h2>
+
+<p>The parallel postulate is an assumption rather than a necessary truth: not a claim to be proved, but a choice among logically consistent alternatives. This is the central message we aim to convey, stated at three levels:</p>
+
+<ul>
+  <li>“The rules can be different on a curved surface.”</li>
+  <li>“The fifth postulate is one axiom among logically consistent alternatives.”</li>
+  <li>“Hyperbolic geometry is relatively consistent with Euclidean geometry; the Poincaré disk is the proof.”</li>
+</ul>
 
 <section class="notes" aria-label="Notes">
   <h3>Notes</h3>
@@ -577,7 +587,7 @@ footer{max-width:84rem;margin:0 auto;padding:1.5rem 16px 2.5rem;border-top:1px s
 </section>
 
 <section class="bib" id="bibliography">
-  <h2 class="sec" id="s2-bib">Bibliography (this chapter only)</h2>
+  <h2 class="sec" id="s2-bib">Bibliography</h2>
   <dl>
     <dt id="bib-Bon12">[Bon12]</dt>
     <dd>Roberto Bonola. <i>Non-Euclidean Geometry: A Critical and Historical Study of Its Development</i>. Trans. by H. S. Carslaw. Original Italian: <i>La geometria non-euclidea</i>, Zanichelli, Bologna, 1906. With supplements containing Bolyai's <i>Science of Absolute Space</i> and Lobachevsky's <i>Geometrical Researches</i>. Chicago: Open Court Publishing, 1912.</dd>
@@ -592,15 +602,108 @@ footer{max-width:84rem;margin:0 auto;padding:1.5rem 16px 2.5rem;border-top:1px s
     <dt id="bib-LR81">[LR81]</dt>
     <dd>B. L. Laptev and B. A. Rozenfeld. “Geometriia [Geometry]”. In: <i>Matematika XIX veka: geometriia, teoriia analiticheskikh funktsii [Mathematics of the XIXth Century: Geometry, Theory of Analytic Functions]</i>. Ed. by A. N. Kolmogorov and A. P. Yushkevich. Vol. 2. English translation by R. Cooke: <i>Mathematics of the Nineteenth Century</i>, vol. 2, Birkhäuser, Basel, 1996, ISBN 3-7643-5048-2. Moscow: Nauka, 1981, pp. 9–114. In Russian.</dd>
     <dt id="bib-Lob40">[Lob40]</dt>
-    <dd>Nikolai Ivanovich Lobachevsky. <i>Geometrische Untersuchungen zur Theorie der Parallellinien [Geometrical Researches on the Theory of Parallels]</i>. English translation by G. B. Halsted reprinted in Bonola, <i>Non-Euclidean Geometry</i>, 1912. Berlin: G. Fincke, 1840.</dd>
+    <dd>Nikolai Ivanovich Lobachevsky. <i>Geometrische Untersuchungen zur Theorie der Parallellinien [Geometrical Researches on the Theory of Parallels]</i>. English translation by G. B. Halsted reprinted in Bonola \citeBonola1912. Berlin: G. Fincke, 1840.</dd>
     <dt id="bib-PA+20">[PA+20]</dt>
-    <dd>Planck Collaboration, N. Aghanim, et al. “Planck 2018 results. VI. Cosmological parameters”. In: <i></i> 641 (2020), pp. A6.</dd>
+    <dd>Planck Collaboration, N. Aghanim, et al. “Planck 2018 results. VI. Cosmological parameters”. In: <i>Astronomy &amp; Astrophysics</i> 641 (2020), pp. A6.</dd>
     <dt id="bib-Rie68">[Rie68]</dt>
     <dd>Bernhard Riemann. “Über die Hypothesen, welche der Geometrie zu Grunde liegen”. In: <i>Abhandlungen der Königlichen Gesellschaft der Wissenschaften zu Göttingen</i> 13 (1868), pp. 133–152. Habilitationsvortrag delivered 10 June 1854; published posthumously. English translation in Spivak, <i>A Comprehensive Introduction to Differential Geometry</i>, vol. 2, Appendix.</dd>
     <dt id="bib-Sos20">[Sos20]</dt>
     <dd>Alexei B. Sosinsky. “Ob ekvivalentnosti trekh modelei ploskosti Lobachevskogo [On the Equivalence of Three Models of the Lobachevsky Plane]”. In: <i>Matematicheskoe prosveshchenie</i>, 3rd ser. 25 (2020), pp. 38–47. In Russian.</dd>
     <dt id="bib-Yus68">[Yus68]</dt>
     <dd>Adolf P. Yushkevich. <i>Istoriia matematiki v Rossii do 1917 goda [History of Mathematics in Russia before 1917]</i>. Moscow: Nauka, 1968. In Russian.</dd>
+  </dl>
+</section>
+</template>
+
+<template id="en-ch3">
+<p class="eyebrow">Chapter 3</p>
+<h2 class="ch-title">Mathematical Foundations of Hyperbolic Geometry</h2>
+
+<div class="draft-banner progress"><strong>In progress</strong><span>The beginning of Section 3.1 is ready; the other sections will follow.</span></div>
+
+<p>This chapter develops the mathematical core of the thesis. We proceed axiomatically from Hilbert’s system <a class="cite" href="#bib-Hil02" data-cite="[Hil02]" aria-label="Citation [Hil02]">c</a>, as presented by Alexandrov <a class="cite" href="#bib-Ale50" data-cite="[Ale50]" aria-label="Citation [Ale50]">c</a> and Greenberg <a class="cite" href="#bib-Gre93" data-cite="[Gre93]" aria-label="Citation [Gre93]">c</a>, to the models of the hyperbolic plane and its isometries, then to area and the Gauss–Bonnet theorem, hyperbolic trigonometry, and finally a comparison with the sphere. Throughout, the hyperbolic plane has Gaussian curvature $K = -1/k^2$, where $k &gt; 0$ is a constant length (not the curvature itself); $k$ is the letter used by Yushkevich and Greenberg (Laptev and Rozenfeld write $q$); from <a class="xref" href="#s3-3">Section 3.3</a> on we mostly take $k = 1$, that is, $K = -1$.</p>
+
+<h2 class="sec" id="s3-1" data-key="sec:absolute_geometry"><span class="no">3.1</span>Absolute Geometry: The Axiomatic Framework</h2>
+
+<p>Hilbert arranges his axioms in five groups, with the parallel axiom as Group III (<a class="xref" href="#s2-5">Section 2.5</a>). We follow Alexandrov, who puts the parallel axiom last, so that his first four groups are exactly the axioms of absolute geometry <a class="cite" href="#bib-Ale50" data-cite="[Ale50, pp. 10–31]" aria-label="Citation [Ale50, pp. 10–31]">c</a>. The undefined primitive notions are <em>point</em>, <em>line</em>, <em>incidence</em> (“$P$ lies on $\ell$”) and <em>betweenness</em> (“$B$ is between $A$ and $C$”); congruence is either a further primitive notion or, as below, defined through motions.</p>
+
+<aside class="hnote box-axiom" id="ax-absolute">
+  <p class="hn-title">Axiom 3.1 <em>Groups I–IV: Absolute Geometry</em></p>
+  <p><b>Group I (Incidence):</b> (I$_1$) Any two distinct points determine a unique line. (I$_2$) Every line contains at least two points. (I$_3$) There exist at least three non-collinear points.</p>
+  <p><b>Group II (Order):</b> If $C$ is between $A$ and $B$, it is between $B$ and $A$; of three points on a line exactly one lies between the other two; for any two points $A$, $B$ of a line there is a point between them and a point $D$ such that $B$ is between $A$ and $D$. Pasch’s axiom: a line through none of the vertices of a triangle meets either none of its sides or exactly two of them.</p>
+  <p><b>Group III (Motions and congruence):</b> The <em>motions</em> form a subgroup of the group of all bijections of the plane onto itself; every motion maps each segment onto a segment; and for any point $O$, ray $OA$ and half-plane bounded by the line $OA$, and any second such triple $O'$, $O'A'$ and half-plane, exactly one motion carries the first triple onto the second. Two figures are <em>congruent</em> if a motion carries one onto the other.</p>
+  <p><b>Group IV (Continuity):</b> Archimedes’ axiom and Cantor’s axiom (a nested sequence of segments has a common point).</p>
+</aside>
+
+<p>Groups I and II are Alexandrov’s axioms 1.1–1.3 and 2.1–2.4 <a class="cite" href="#bib-Ale50" data-cite="[Ale50, pp. 10–12]" aria-label="Citation [Ale50, pp. 10–12]">c</a>. Alexandrov first takes congruence of segments and angles as primitive, with five axioms of which the last is SAS <a class="cite" href="#bib-Ale50" data-cite="[Ale50, pp. 15–17]" aria-label="Citation [Ale50, pp. 15–17]">c</a>. He then defines a motion as a bijection of the plane that carries every segment onto a congruent one, and shows that one may instead take motions as primitive with the three axioms of Group III; the congruence axioms then become theorems <a class="cite" href="#bib-Ale50" data-cite="[Ale50, pp. 24–28]" aria-label="Citation [Ale50, pp. 24–28]">c</a>. Group IV is his pair of continuity axioms <a class="cite" href="#bib-Ale50" data-cite="[Ale50, pp. 28–31]" aria-label="Citation [Ale50, pp. 28–31]">c</a>; Greenberg uses Dedekind’s axiom instead of Cantor’s <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 123]" aria-label="Citation [Gre93, p. 123]">c</a>.</p>
+
+<aside class="hnote box-definition" id="def-absolute">
+  <p class="hn-title">Definition 3.1 <em>Absolute (Neutral) Geometry</em></p>
+  <p><em>Absolute geometry</em> is the system consisting of Axiom Groups I–IV above, with <em>no parallel axiom</em>. Every theorem of absolute geometry is valid in both Euclidean and hyperbolic geometry <a class="cite" href="#bib-Ale50" data-cite="[Ale50, p. 31]" aria-label="Citation [Ale50, p. 31]">c</a>.</p>
+</aside>
+
+<h3 id="s3-1-1" data-key="subsec:pasch"><span class="no">3.1.1</span>Plane Separation, Pasch’s Theorem and the Crossbar Theorem</h3>
+
+<p>Euclid used several facts about betweenness that are obvious in a diagram but follow from none of his postulates; Pasch stated them as axioms in 1882 <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 14]" aria-label="Citation [Gre93, p. 14]">c</a> (<a class="xref" href="#s2-5">Section 2.5</a>). They are needed already in the first proofs of this chapter: in the exterior angle theorem, Euclid read off the diagram that a point lies inside an angle (<span class="xref-off">Theorem 3.3</span>). Two of these facts can each be taken as the axiom and the other proved: Pasch’s property of a triangle and the separation of the plane by a line.</p>
+
+<aside class="hnote box-proposition" id="prop-plane_sep">
+  <p class="hn-title">Proposition 3.1 <em>Plane Separation</em></p>
+  <p>(Alexandrov <a class="cite" href="#bib-Ale50" data-cite="[Ale50, pp. 13–14]" aria-label="Citation [Ale50, pp. 13–14]">c</a>) Every line $a$ divides the points of the plane not on $a$ into two non-empty <em>half-planes</em>: two such points lie in the same half-plane if and only if the segment joining them does not meet $a$.</p>
+</aside>
+
+<p>Alexandrov, who takes Pasch’s property as an axiom (Group II), derives plane separation from the axioms of Groups I and II without writing out the proof <a class="cite" href="#bib-Ale50" data-cite="[Ale50, pp. 13–14]" aria-label="Citation [Ale50, pp. 13–14]">c</a>. Greenberg does the opposite: plane separation is his Betweenness Axiom 4, and Pasch’s property becomes a theorem <a class="cite" href="#bib-Gre93" data-cite="[Gre93, pp. 77–80]" aria-label="Citation [Gre93, pp. 77–80]">c</a>. Hilbert, like Alexandrov, has Pasch’s axiom (Axiom II, 5) and credits it to Pasch <a class="cite" href="#bib-Hil02" data-cite="[Hil02, § 3, p. 4]" aria-label="Citation [Hil02, § 3, p. 4]">c</a>.</p>
+
+<aside class="hnote box-theorem" id="thm-pasch">
+  <p class="hn-title">Theorem 3.1 <em>Pasch’s Theorem</em></p>
+  <p>(Greenberg <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 80]" aria-label="Citation [Gre93, p. 80]">c</a>) Let $A$, $B$, $C$ be non-collinear points and $\ell$ a line that meets segment $AB$ in a point between $A$ and $B$. Then $\ell$ meets segment $AC$ or segment $BC$. If $C$ is not on $\ell$, then $\ell$ does not meet both.</p>
+</aside>
+
+<div class="proof">
+  <p><em class="proof-head">Proof.</em> This is Greenberg’s proof from plane separation <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 80]" aria-label="Citation [Gre93, p. 80]">c</a>. If $C$ lies on $\ell$ there is nothing to prove, so let $C \notin \ell$. The points $A$, $B$ are not on $\ell$ (a line meeting line $AB$ meets it only once), and segment $AB$ meets $\ell$, so $A$ and $B$ lie in opposite half-planes of $\ell$ (<a class="xref" href="#prop-plane_sep">Proposition 3.1</a>). The point $C$ lies in one of the two. If $C$ is on $A$’s side, it is on the side opposite to $B$, so $\ell$ meets $BC$ and does not meet $AC$; if $C$ is on $B$’s side, $\ell$ meets $AC$ and not $BC$.<span class="qed" aria-hidden="true">∎</span></p>
+</div>
+
+<p>A point $D$ is <em>interior</em> to $\angle CAB$ if it lies on the same side of line $AC$ as $B$ and on the same side of line $AB$ as $C$; ray $AD$ is then said to lie <em>between</em> rays $AB$ and $AC$ <a class="cite" href="#bib-Gre93" data-cite="[Gre93, pp. 81–82]" aria-label="Citation [Gre93, pp. 81–82]">c</a>.</p>
+
+<aside class="hnote box-theorem" id="thm-crossbar">
+  <p class="hn-title">Theorem 3.2 <em>Crossbar Theorem</em></p>
+  <p>(Greenberg <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 82]" aria-label="Citation [Gre93, p. 82]">c</a>; Alexandrov <a class="cite" href="#bib-Ale50" data-cite="[Ale50, p. 15]" aria-label="Citation [Ale50, p. 15]">c</a>) If ray $AD$ lies between rays $AB$ and $AC$, then it meets segment $BC$ in a point between $B$ and $C$.</p>
+</aside>
+
+<div class="proof">
+  <p><em class="proof-head">Proof.</em> Greenberg leaves the proof as an exercise; we give one from Pasch’s theorem. Let $E$ be a point with $A$ between $C$ and $E$. None of $B$, $C$, $E$ lies on line $AD$ (each would put $D$ on line $AB$ or line $AC$). Line $AD$ meets segment $CE$ at $A$, so by <a class="xref" href="#thm-pasch">Theorem 3.1</a> it meets exactly one of the segments $BE$ and $BC$. It does not meet $BE$. Every point of $BE$ other than $E$ is on $B$’s side of line $AC$, the side of $D$, whereas the ray opposite to $AD$ lies on the other side; and every point of $BE$ other than $B$ is on $E$’s side of line $AB$, which is not the side of $C$ (segment $CE$ meets line $AB$ at $A$), whereas ray $AD$ lies on $C$’s side. So line $AD$ meets $BC$ at a point $G$ between $B$ and $C$. Then $G$ is on $B$’s side of line $AC$, the side of $D$, so $G$ lies on ray $AD$ and not on its opposite ray.<span class="qed" aria-hidden="true">∎</span></p>
+</div>
+
+<p>The crossbar theorem repairs a familiar school argument: to prove that the base angles of an isosceles triangle $ABC$ ($AC = BC$) are equal, one bisects $\angle C$ and uses the point where the bisector meets $AB$; that this point exists, and lies between $A$ and $B$, is the crossbar theorem <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 73]" aria-label="Citation [Gre93, p. 73]">c</a>. Greenberg also uses it in his proof of the exterior angle theorem <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 119]" aria-label="Citation [Gre93, p. 119]">c</a> and to show that limiting parallel rays exist <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 196]" aria-label="Citation [Gre93, p. 196]">c</a>.</p>
+
+<p>The theorem starts from a segment joining the two sides of the angle. A statement that looks similar is false in hyperbolic geometry: not every point inside an angle lies on a segment joining a point of one side to a point of the other <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 81]" aria-label="Citation [Gre93, p. 81]">c</a>. That converse is Legendre’s hidden assumption (Lorenz’s statement, <a class="xref" href="#s2-5">Section 2.5</a>), which is equivalent to the parallel postulate <a class="cite" href="#bib-Gre93" data-cite="[Gre93, pp. 158–159]" aria-label="Citation [Gre93, pp. 158–159]">c</a>.</p>
+
+<p class="draftnote">The following sections are in preparation.</p>
+
+<h3 id="s3-1-2" data-key="subsec:absolute_theorems"><span class="no">3.1.2</span>Basic Theorems of Absolute Geometry</h3>
+
+<h3 id="s3-1-3" data-key="subsec:parallel_equivalents"><span class="no">3.1.3</span>Equivalents of the Parallel Postulate</h3>
+
+<h2 class="sec" id="s3-2" data-key="sec:hyperbolic_axioms"><span class="no">3.2</span>Hyperbolic Geometry: The Lobachevsky Postulate</h2>
+
+<h2 class="sec" id="s3-3" data-key="sec:models"><span class="no">3.3</span>Models of the Hyperbolic Plane</h2>
+
+<h2 class="sec" id="s3-4" data-key="sec:isometries"><span class="no">3.4</span>Isometries of the Hyperbolic Plane</h2>
+
+<h2 class="sec" id="s3-5" data-key="sec:gauss_bonnet_theory"><span class="no">3.5</span>Area in Hyperbolic Geometry and the Gauss–Bonnet Theorem</h2>
+
+<h2 class="sec" id="s3-6" data-key="sec:hyperbolic_trig"><span class="no">3.6</span>Hyperbolic Trigonometry</h2>
+
+<h2 class="sec" id="s3-7" data-key="sec:spherical"><span class="no">3.7</span>Spherical Geometry for Comparison</h2>
+
+<section class="bib" id="bibliography">
+  <h2 class="sec" id="s3-bib">Bibliography</h2>
+  <dl>
+    <dt id="bib-Ale50">[Ale50]</dt>
+    <dd>Pavel Sergeyevich Alexandrov. <i>Chto takoe neevklidova geometriia [What Is Non-Euclidean Geometry]</i>. Moscow: Izdatel'stvo APN RSFSR, 1950. In Russian.</dd>
+    <dt id="bib-Gre93">[Gre93]</dt>
+    <dd>Marvin Jay Greenberg. <i>Euclidean and Non-Euclidean Geometries: Development and History</i>. 3rd ed. New York: W. H. Freeman, 1993. ISBN: 0-7167-2446-4.</dd>
+    <dt id="bib-Hil02">[Hil02]</dt>
+    <dd>David Hilbert. <i>The Foundations of Geometry</i>. Trans. by E. J. Townsend. Authorised translation of <i>Grundlagen der Geometrie</i> (Teubner, Leipzig, 1899). Cited from the Project Gutenberg edition (eBook \#17384, 2005); page numbers as in that edition. Chicago: Open Court, 1902. URL: <a href="https://www.gutenberg.org/ebooks/17384" target="_blank" rel="noopener">https://www.gutenberg.org/ebooks/17384</a> (visited on 2026-11-07).</dd>
   </dl>
 </section>
 </template>
@@ -781,10 +884,7 @@ const CHAPTERS = [
    sample:["This chapter will explain why non-Euclidean geometry belongs in the Italian liceo, and which questions the thesis tries to answer.","It will also give a short map of the source literature and of how the remaining chapters fit together."],
    ex:"In your own words, write what a <em>postulate</em> is. Then give one example of a statement from your school geometry course that you have always accepted without proof."},
   {id:"ch2", num:"2", short:"History", title:"A History of Non-Euclidean Geometry", full:true},
-  {id:"ch3", num:"3", short:"Mathematics", title:"Mathematical Foundations of Hyperbolic Geometry",
-   sections:["Absolute Geometry: The Axiomatic Framework","Hyperbolic Geometry: The Lobachevsky Postulate","Models of the Hyperbolic Plane","Isometries of the Hyperbolic Plane","Hyperbolic Trigonometry","Area in Hyperbolic Geometry and the Gauss–Bonnet Theorem"],
-   sample:["This chapter will build hyperbolic geometry step by step: first the axioms shared with Euclidean geometry, then the one axiom that changes.","Results announced in Chapter 2, such as the Saccheri–Legendre theorem and the angle of parallelism, are proved here."],
-   ex:"In the Poincaré disk, let $O$ be the centre and $P \\neq O$ another point. How many hyperbolic lines pass through both $O$ and $P$, and what do they look like in the picture?"},
+  {id:"ch3", num:"3", short:"Mathematics", title:"Mathematical Foundations of Hyperbolic Geometry", full:true, partial:true},
   {id:"ch4", num:"4", short:"Pedagogy", title:"Pedagogical Framework",
    sections:["Differentiated Instruction","Didactical Engineering and Transpositive Didactics","Vygotsky's Zone of Proximal Development","The van Hiele Model of Geometric Thinking","Learning Trajectories","Three Student Profiles","Assessment Design Across Trajectories","On Visual Aids, Technology, and Physical Models","Design Methodology: How the Frameworks Drove the Decisions"],
    sample:["This chapter will present the teaching frameworks behind the module and explain how they led to three separate learning trajectories.","Each design decision in Chapters 5–7 will be traced back to one of these frameworks."],
@@ -1052,7 +1152,7 @@ const panels = {};
 CHAPTERS.forEach(function(ch){
   const b = document.createElement("button");
   b.className="tab"; b.id="tab-"+ch.id; b.setAttribute("role","tab"); b.setAttribute("aria-controls",ch.id);
-  b.innerHTML='<span class="num">'+ch.num+'</span><span>'+ch.short+'</span>'+(ch.full||ch.sandbox?'':'<span class="dot" title="'+S.draftTag+'"></span>');
+  b.innerHTML='<span class="num">'+ch.num+'</span><span>'+ch.short+'</span>'+((ch.full&&!ch.partial)||ch.sandbox?'':'<span class="dot" title="'+S.draftTag+'"></span>');
   b.addEventListener("click",function(){ show(ch.id,true); });
   tablist.appendChild(b);
 
@@ -1094,10 +1194,10 @@ document.querySelectorAll("[data-fig]").forEach(function(el){
   if(el.hasAttribute("data-fig-stale")) el.insertAdjacentHTML("beforeend",'<p class="fig-pending">This drawing may not be up to date yet.</p>');
 });
 
-/* table of contents for chapter 2 */
-(function(){
-  const ol = document.getElementById("toc-ch2");
-  const heads = panels.ch2.querySelectorAll(".book h2.sec, .book h3");
+/* table of contents for each chapter shown in full */
+CHAPTERS.filter(function(c){ return c.full; }).forEach(function(c){
+  const ol = document.getElementById("toc-"+c.id);
+  const heads = panels[c.id].querySelectorAll(".book h2.sec, .book h3");
   heads.forEach(function(h){
     const li=document.createElement("li"), a=document.createElement("a");
     a.href="#"+h.id; a.className = h.tagName==="H3" ? "lvl3" : "lvl2";
@@ -1116,7 +1216,7 @@ document.querySelectorAll("[data-fig]").forEach(function(el){
     },{rootMargin:"-15% 0px -75% 0px"});
     heads.forEach(function(h){ io.observe(h); });
   }
-})();
+});
 
 /* math */
 function renderMath(){
@@ -1125,7 +1225,9 @@ function renderMath(){
     renderMathInElement(main,{
       delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],
       output:"mathml", throwOnError:false,
-      macros:{"\\DD":"\\mathbb{D}","\\HH":"\\mathbb{H}","\\CC":"\\mathbb{C}","\\RR":"\\mathbb{R}"}
+      macros:{"\\DD":"\\mathbb{D}","\\HH":"\\mathbb{H}","\\CC":"\\mathbb{C}","\\RR":"\\mathbb{R}",
+              "\\defect":"\\delta(#1)","\\PSL":"\\mathrm{PSL}","\\PSU":"\\mathrm{PSU}",
+              "\\arctanh":"\\operatorname{arctanh}","\\arccosh":"\\operatorname{arccosh}","\\arcsinh":"\\operatorname{arcsinh}"}
     });
     // Chrome's MathML ignores mathvariant="double-struck": swap in the Unicode letters.
     const BB={D:"\u{1D53B}",H:"\u210D",C:"\u2102",R:"\u211D"};
