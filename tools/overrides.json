@@ -4,7 +4,7 @@
     "after_title_html": "<div class=\"draft-banner progress\"><strong>In progress</strong><span>In review and being updated.</span></div>"
   },
   "ch3": {
-    "after_title_html": "<div class=\"draft-banner progress\"><strong>In progress</strong><span>Section 3.1 is ready; the other sections will follow.</span></div>",
+    "after_title_html": "<div class=\"draft-banner progress\"><strong>In progress</strong><span>The beginning of Section 3.1 is ready; the other sections will follow.</span></div>",
     "omitted_note": "The following sections are in preparation."
   }
 }

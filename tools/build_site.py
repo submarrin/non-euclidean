@@ -34,11 +34,12 @@ BOXES = {"historicalnote": ("Historical Note", "hn"), "remark": ("Remark", "rem"
 # Which thesis files feed which site tab. Only supervisor-approved files go here.
 CHAPTERS = {
     "ch2": {"tex": "ch02_history.tex", "bib": "references.bib", "main": "main.tex", "number": 2},
-    # "sections": only these \section labels are shown in full; the other sections keep their
-    # headings, after a note from tools/overrides.json ("omitted_note"). Numbers of sections,
-    # boxes and figures are counted on the whole file, so they agree with the PDF.
+    # "sections": the \section or \subsection labels shown in full (a subsection comes with the
+    # opening of its section); everything else keeps only its heading, after a note from
+    # tools/overrides.json ("omitted_note"). Numbers of sections, boxes and figures are counted
+    # on the whole file, so they agree with the PDF.
     "ch3": {"tex": "ch03_math.tex", "bib": "references.bib", "main": "main.tex", "number": 3,
-            "sections": ["sec:absolute_geometry"]},
+            "sections": ["subsec:pasch"]},
 }
 
 WARN = []
@@ -46,20 +47,37 @@ GLOBAL_LABELS = {}   # labels of all published chapters, so a chapter can refer 
 
 OMITTED = "SITEOMITTEDSECTIONS"
 def select_sections(tex, keep):
-    """Keep the text before the first \\section and the sections whose label is in keep; of the
-    others keep only the heading. A marker paragraph goes before the first omitted section."""
-    starts = [m.start() for m in re.finditer(r"\\section\*?\{", tex)]
-    if not starts: return tex
-    out = [tex[:starts[0]]]; marked = False
-    for a, b in zip(starts, starts[1:] + [len(tex)]):
-        part = tex[a:b]
+    """Keep the text before the first \\section and the parts whose label is in keep: a listed
+    \\section is kept whole; a listed \\subsection is kept together with the opening of its section
+    (the text before its first \\subsection). Of everything else only the heading is kept, and a
+    marker paragraph goes before the first heading shown without its text."""
+    label_re = re.compile(r"\s*\\label\{([^}]*)\}")
+    def split(text, cmd):
+        starts = [m.start() for m in re.finditer(r"\\" + cmd + r"\*?\{", text)]
+        return (text[:starts[0]] if starts else text), [text[a:b] for a, b in zip(starts, starts[1:] + [len(text)])]
+    def head(part):
         _, j = balanced(part, part.index("{"))
-        lm = re.compile(r"\s*\\label\{([^}]*)\}").match(part, j)
-        if lm and lm.group(1) in keep:
-            out.append(part); continue
-        if not marked:
-            out.append("\n\n" + OMITTED + "\n\n"); marked = True
-        out.append(part[:lm.end() if lm else j] + "\n\n")
+        lm = label_re.match(part, j)
+        return (lm.group(1) if lm else None), part[:lm.end() if lm else j] + "\n\n"
+    state = {"marked": False}
+    def omitted(h):
+        if state["marked"]: return h
+        state["marked"] = True
+        return "\n\n" + OMITTED + "\n\n" + h
+    pre, secs = split(tex, "section")
+    out = [pre]
+    for sec in secs:
+        lab, h = head(sec)
+        if lab in keep:
+            out.append(sec); continue
+        opening, subs = split(sec, "subsection")
+        heads = [head(x) for x in subs]
+        if any(l in keep for l, _ in heads):
+            out.append(opening)
+            for x, (l, hh) in zip(subs, heads):
+                out.append(x if l in keep else omitted(hh))
+        else:
+            out.append(omitted(h))
     return "".join(out)
 def warn(msg):
     WARN.append(msg)
