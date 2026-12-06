@@ -30,7 +30,7 @@ BOXES = {"historicalnote": ("Historical Note", "hn"), "remark": ("Remark", "rem"
 
 # Which thesis files feed which site tab. Only supervisor-approved files go here.
 CHAPTERS = {
-    "ch2": {"tex": "ch02_history_iter0.tex", "bib": "references_iter1.bib", "main": "main_ch02_iter0.tex", "number": 2},
+    "ch2": {"tex": "ch02_history.tex", "bib": "references.bib", "main": "main.tex", "number": 2},
 }
 
 WARN = []
@@ -91,6 +91,7 @@ def bib_text(s):
     s = re.sub(r"\\textit\{([^{}]*)\}", r"<i>\1</i>", s)
     s = re.sub(r"\\emph\{([^{}]*)\}", r"<i>\1</i>", s)
     s = s.replace("\\,", " ").replace("~", " ").replace("---", "—").replace("--", "–")
+    s = s.replace("\\&", "&amp;")
     s = s.replace("{", "").replace("}", "")
     s = re.sub(r"\s+", " ", s).strip()
     return s
@@ -167,7 +168,7 @@ def format_entry(e):
     if e.get("translator"):
         parts.append("Trans. by " + fmt_names(names(e["translator"])) + ".")
     if t == "article":
-        j = "In: <i>" + bib_text(e.get("journal", "")) + "</i>"
+        j = "In: <i>" + bib_text(e.get("journal") or e.get("journaltitle", "")) + "</i>"   # biblatex uses journaltitle
         if e.get("series"): j += ", " + ordinal(e["series"]) + " ser."
         if e.get("volume"): j += " " + bib_text(e["volume"])
         if e.get("year"): j += " (" + e["year"] + ")"
