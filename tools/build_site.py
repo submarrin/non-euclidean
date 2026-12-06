@@ -7,7 +7,7 @@ Reads the LaTeX chapter(s) listed in CHAPTERS and the matching .bib file
 from the thesis repository and writes index.html from src/page.html.
 
 Only the LaTeX subset used in the thesis is supported (sections, emph/textit/
-textbf, cite, ref/cref, paragraph, footnote, enumerate/itemize, historicalnote, authorview,
+textbf, cite, ref/cref, paragraph, footnote, enumerate/itemize, historicalnote, remark, authorview,
 quote, figure with
 TikZ, tabular, inline and display math). Anything unknown is reported as a
 warning so that it can be added here instead of silently disappearing.
@@ -23,6 +23,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tikz2svg
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Numbered boxes (tcolorbox theorems in the thesis): environment -> (name, label prefix).
+# Each has its own counter within the chapter, as in the PDF; all share the .hnote design.
+BOXES = {"historicalnote": ("Historical Note", "hn"), "remark": ("Remark", "rem")}
 
 # Which thesis files feed which site tab. Only supervisor-approved files go here.
 CHAPTERS = {
@@ -270,6 +274,7 @@ class Chapter:
                     while i < len(s) and s[i] == ":": out.append(""); i += 1
                     continue
                 if name == "ldots": out.append("…"); i = j; continue
+                if name == "S": out.append("§"); i = j; continue
                 if name == ",": out.append("\u2009"); i = j; continue
                 if name in (" ", "\n"): out.append(" "); i = j; continue
                 if name in ("&", "%", "$", "#", "_"): out.append(html.escape(name)); i = j; continue
@@ -310,8 +315,8 @@ class Chapter:
 
     def first_pass(self, s):
         """Assign numbers to labels (sections, figures, notes, enumerate items)."""
-        sec = sub = fig = hn = 0
-        for m in re.finditer(r"\\(section|subsection)\*?\{|\\begin\{(figure|historicalnote|enumerate)\}", s):
+        sec = sub = fig = 0; boxno = dict.fromkeys(BOXES, 0)
+        for m in re.finditer(r"\\(section|subsection)\*?\{|\\begin\{(figure|historicalnote|remark|enumerate)\}", s):
             kind = m.group(1) or m.group(2)
             if kind == "section":
                 sec += 1; sub = 0; anchor = "s%d-%d" % (self.num, sec); text = "Section %d.%d" % (self.num, sec)
@@ -327,10 +332,11 @@ class Chapter:
                 fig += 1; body, _ = self.env_body(s, m.start(), "figure")
                 lm = re.search(r"\\label\{([^}]*)\}", body)
                 if lm: self.labels[lm.group(1)] = ("Figure %d.%d" % (self.num, fig), "fig-%d-%d" % (self.num, fig))
-            elif kind == "historicalnote":
-                hn += 1; j = m.end()
+            elif kind in BOXES:
+                name, pre = BOXES[kind]
+                boxno[kind] += 1; j = m.end()
                 _, j = req_arg(s, j); lab, j = req_arg(s, j)
-                self.labels["hn:" + lab] = ("Historical Note %d.%d" % (self.num, hn), "hn-" + lab)
+                self.labels[pre + ":" + lab] = ("%s %d.%d" % (name, self.num, boxno[kind]), pre + "-" + lab)
             elif kind == "enumerate":
                 body, _ = self.env_body(s, m.start(), "enumerate")
                 opt, _ = opt_arg(body, 0)
@@ -405,7 +411,7 @@ class Chapter:
 
     def render(self, s, overrides):
         self.first_pass(s)
-        html_out = []; sec = sub = 0; fig = 0; hn = 0
+        html_out = []; sec = sub = 0; fig = 0; boxno = dict.fromkeys(BOXES, 0)
         for b in self.blocks(s):
             kind = b[0]
             if kind == "chapter":
@@ -434,12 +440,13 @@ class Chapter:
                 env, body = b[1], b[2]
                 if env == "figure":
                     fig += 1; html_out.append(self.figure(body, fig))
-                elif env == "historicalnote":
-                    hn += 1
+                elif env in BOXES:
+                    name, pre = BOXES[env]
+                    boxno[env] += 1
                     title, j = req_arg(body, 0); lab, j = req_arg(body, j)
                     inner = "".join("<p>%s</p>" % self.text(p) for p in re.split(r"\n\s*\n", body[j:]) if p.strip())
-                    html_out.append('<aside class="hnote" id="hn-%s">\n  <p class="hn-title">Historical Note %d.%d <em>%s</em></p>\n  %s\n</aside>' %
-                                    (lab, self.num, hn, self.text(title), inner))
+                    html_out.append('<aside class="hnote" id="%s-%s">\n  <p class="hn-title">%s %d.%d <em>%s</em></p>\n  %s\n</aside>' %
+                                    (pre, lab, name, self.num, boxno[env], self.text(title), inner))
                 elif env == "authorview":
                     # The author's own conclusions (grey in the PDF): set apart from cited material.
                     inner = "".join("<p>%s</p>" % self.text(p) for p in re.split(r"\n\s*\n", body) if p.strip())
