@@ -125,6 +125,10 @@ math[display="block"]{font-size:1.12em}
 .hnote .hn-title{font-family:var(--f-ui);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--accent);margin:0 0 .45rem}
 .hnote .hn-title em{text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--ink);font-family:var(--f-body);font-weight:600;font-style:italic;margin-left:.3rem}
 .hnote p:last-child{margin-bottom:0}
+.proof{margin:0 0 1.4rem}
+.proof .proof-head{font-style:italic}
+.proof .qed{float:right;color:var(--muted);margin-left:1rem}
+.xref-off{color:inherit}
 .authorview{color:var(--muted)}
 
 a.cite{position:relative;display:inline;font-family:var(--f-ui);font-size:.62em;font-weight:600;vertical-align:super;line-height:0;margin-left:1px;color:var(--accent);text-decoration:none;cursor:pointer}
@@ -308,6 +312,10 @@ footer{max-width:84rem;margin:0 auto;padding:1.5rem 16px 2.5rem;border-top:1px s
 <!--BUILD:CH2-->
 </template>
 
+<template id="en-ch3">
+<!--BUILD:CH3-->
+</template>
+
 
 <template id="sandbox-tpl">
 <div class="sb-intro">
@@ -484,10 +492,7 @@ const CHAPTERS = [
    sample:["This chapter will explain why non-Euclidean geometry belongs in the Italian liceo, and which questions the thesis tries to answer.","It will also give a short map of the source literature and of how the remaining chapters fit together."],
    ex:"In your own words, write what a <em>postulate</em> is. Then give one example of a statement from your school geometry course that you have always accepted without proof."},
   {id:"ch2", num:"2", short:"History", title:"A History of Non-Euclidean Geometry", full:true},
-  {id:"ch3", num:"3", short:"Mathematics", title:"Mathematical Foundations of Hyperbolic Geometry",
-   sections:["Absolute Geometry: The Axiomatic Framework","Hyperbolic Geometry: The Lobachevsky Postulate","Models of the Hyperbolic Plane","Isometries of the Hyperbolic Plane","Hyperbolic Trigonometry","Area in Hyperbolic Geometry and the Gauss–Bonnet Theorem"],
-   sample:["This chapter will build hyperbolic geometry step by step: first the axioms shared with Euclidean geometry, then the one axiom that changes.","Results announced in Chapter 2, such as the Saccheri–Legendre theorem and the angle of parallelism, are proved here."],
-   ex:"In the Poincaré disk, let $O$ be the centre and $P \\neq O$ another point. How many hyperbolic lines pass through both $O$ and $P$, and what do they look like in the picture?"},
+  {id:"ch3", num:"3", short:"Mathematics", title:"Mathematical Foundations of Hyperbolic Geometry", full:true, partial:true},
   {id:"ch4", num:"4", short:"Pedagogy", title:"Pedagogical Framework",
    sections:["Differentiated Instruction","Didactical Engineering and Transpositive Didactics","Vygotsky's Zone of Proximal Development","The van Hiele Model of Geometric Thinking","Learning Trajectories","Three Student Profiles","Assessment Design Across Trajectories","On Visual Aids, Technology, and Physical Models","Design Methodology: How the Frameworks Drove the Decisions"],
    sample:["This chapter will present the teaching frameworks behind the module and explain how they led to three separate learning trajectories.","Each design decision in Chapters 5–7 will be traced back to one of these frameworks."],
@@ -755,7 +760,7 @@ const panels = {};
 CHAPTERS.forEach(function(ch){
   const b = document.createElement("button");
   b.className="tab"; b.id="tab-"+ch.id; b.setAttribute("role","tab"); b.setAttribute("aria-controls",ch.id);
-  b.innerHTML='<span class="num">'+ch.num+'</span><span>'+ch.short+'</span>'+(ch.full||ch.sandbox?'':'<span class="dot" title="'+S.draftTag+'"></span>');
+  b.innerHTML='<span class="num">'+ch.num+'</span><span>'+ch.short+'</span>'+((ch.full&&!ch.partial)||ch.sandbox?'':'<span class="dot" title="'+S.draftTag+'"></span>');
   b.addEventListener("click",function(){ show(ch.id,true); });
   tablist.appendChild(b);
 
@@ -797,10 +802,10 @@ document.querySelectorAll("[data-fig]").forEach(function(el){
   if(el.hasAttribute("data-fig-stale")) el.insertAdjacentHTML("beforeend",'<p class="fig-pending">This drawing may not be up to date yet.</p>');
 });
 
-/* table of contents for chapter 2 */
-(function(){
-  const ol = document.getElementById("toc-ch2");
-  const heads = panels.ch2.querySelectorAll(".book h2.sec, .book h3");
+/* table of contents for each chapter shown in full */
+CHAPTERS.filter(function(c){ return c.full; }).forEach(function(c){
+  const ol = document.getElementById("toc-"+c.id);
+  const heads = panels[c.id].querySelectorAll(".book h2.sec, .book h3");
   heads.forEach(function(h){
     const li=document.createElement("li"), a=document.createElement("a");
     a.href="#"+h.id; a.className = h.tagName==="H3" ? "lvl3" : "lvl2";
@@ -819,7 +824,7 @@ document.querySelectorAll("[data-fig]").forEach(function(el){
     },{rootMargin:"-15% 0px -75% 0px"});
     heads.forEach(function(h){ io.observe(h); });
   }
-})();
+});
 
 /* math */
 function renderMath(){
@@ -828,7 +833,9 @@ function renderMath(){
     renderMathInElement(main,{
       delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],
       output:"mathml", throwOnError:false,
-      macros:{"\\DD":"\\mathbb{D}","\\HH":"\\mathbb{H}","\\CC":"\\mathbb{C}","\\RR":"\\mathbb{R}"}
+      macros:{"\\DD":"\\mathbb{D}","\\HH":"\\mathbb{H}","\\CC":"\\mathbb{C}","\\RR":"\\mathbb{R}",
+              "\\defect":"\\delta(#1)","\\PSL":"\\mathrm{PSL}","\\PSU":"\\mathrm{PSU}",
+              "\\arctanh":"\\operatorname{arctanh}","\\arccosh":"\\operatorname{arccosh}","\\arcsinh":"\\operatorname{arcsinh}"}
     });
     // Chrome's MathML ignores mathvariant="double-struck": swap in the Unicode letters.
     const BB={D:"\u{1D53B}",H:"\u210D",C:"\u2102",R:"\u211D"};

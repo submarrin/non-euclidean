@@ -23,7 +23,8 @@ PT = 0.0352778   # 1pt in cm
 
 SYMBOLS = {r"\DD": "𝔻", r"\HH": "ℍ", r"\RR": "ℝ", r"\CC": "ℂ", r"\ell": "ℓ", r"\partial": "∂",
            r"\varphi": "φ", r"\alpha": "α", r"\beta": "β", r"\gamma": "γ", r"\delta": "δ",
-           r"\Pi": "Π", r"\infty": "∞", r"\cdot": "·", r"\circ": "°"}
+           r"\Pi": "Π", r"\infty": "∞", r"\cdot": "·", r"\circ": "°", r"\angle ": "∠", r"\angle": "∠",
+           r"\triangle": "△", r"\Omega": "Ω"}
 
 # ------------------------------------------------------------------ helpers
 def num(expr):
@@ -97,6 +98,7 @@ def label_html(t):
 class Picture:
     def __init__(self, scale):
         self.scale = scale; self.items = []; self.bbox = [1e9, 1e9, -1e9, -1e9]; self.nclip = 0
+        self.markers = {}   # stroke colour -> marker id (arrowheads)
 
     def P(self, x, y):
         X, Y = x * self.scale * PX, -y * self.scale * PX
@@ -106,8 +108,11 @@ class Picture:
 
     def svg(self, aria):
         x0, y0, x1, y1 = self.bbox; m = FONT * 1.5
+        defs = "".join('<marker id="%s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" '
+                       'orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="%s"/></marker>' % (mid, col)
+                       for col, mid in self.markers.items())
         return ('<svg viewBox="%.1f %.1f %.1f %.1f" role="img" aria-label="%s">' % (x0 - m, y0 - m, x1 - x0 + 2*m, y1 - y0 + 2*m, aria)
-                + "".join(self.items) + "</svg>")
+                + ("<defs>" + defs + "</defs>" if defs else "") + "".join(self.items) + "</svg>")
 
 def style(opts, kind):
     width = 0.4 * PT; stroke = "var(--fig-1)"; fill = "none"; extra = ""
@@ -118,7 +123,13 @@ def style(opts, kind):
         elif k == "line width": width = length(v)
         elif k in ("traj1col", "traj2col", "traj3col"):
             stroke = {"traj1col": "var(--fig-1)", "traj2col": "var(--fig-2)", "traj3col": "var(--fig-3)"}[k]
-        elif k in ("->", "<-", "<->", "-latex", "->>"):
+        elif k in ("->", "-latex", "-stealth", "-Stealth", "-Latex"):
+            extra += ' marker-end="url(#ARROW)"'
+        elif k in ("<-", "latex-", "Stealth-", "Latex-"):
+            extra += ' marker-start="url(#ARROW)"'
+        elif k in ("<->", "latex-latex", "Stealth-Stealth", "Latex-Latex"):
+            extra += ' marker-start="url(#ARROW)" marker-end="url(#ARROW)"'
+        elif k == "->>":
             raise Unsupported("arrows")
     if kind in ("fill", "filldraw"):
         f = opts.get("fill") if isinstance(opts.get("fill"), str) else None
@@ -276,6 +287,9 @@ def _convert(code, aria, prefix):
         if d:
             stroke, fill, w, extra = style(opts, kind)
             if kind == "path": stroke = "none"
+            if "#ARROW" in extra:                      # one arrowhead marker per stroke colour
+                mid = pic.markers.setdefault(stroke, "%s-arr%d" % (prefix, len(pic.markers) + 1))
+                extra = extra.replace("#ARROW", "#" + mid)
             pic.items.append('<path d="%s" stroke="%s" stroke-width="%.1f" fill="%s" stroke-linejoin="round"%s/>'
                              % (" ".join(d), stroke, w, fill, extra))
         for p, no, t in nodes:
