@@ -26,14 +26,41 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Numbered boxes (tcolorbox theorems in the thesis): environment -> (name, label prefix).
 # Each has its own counter within the chapter, as in the PDF; all share the .hnote design.
-BOXES = {"historicalnote": ("Historical Note", "hn"), "remark": ("Remark", "rem")}
+BOXES = {"historicalnote": ("Historical Note", "hn"), "remark": ("Remark", "rem"),
+         "theorem": ("Theorem", "thm"), "lemma": ("Lemma", "lem"), "corollary": ("Corollary", "cor"),
+         "proposition": ("Proposition", "prop"), "definition": ("Definition", "def"),
+         "axiom": ("Axiom", "ax"), "example": ("Example", "ex")}
 
 # Which thesis files feed which site tab. Only supervisor-approved files go here.
 CHAPTERS = {
     "ch2": {"tex": "ch02_history.tex", "bib": "references.bib", "main": "main.tex", "number": 2},
+    # "sections": only these \section labels are shown in full; the other sections keep their
+    # headings, after a note from tools/overrides.json ("omitted_note"). Numbers of sections,
+    # boxes and figures are counted on the whole file, so they agree with the PDF.
+    "ch3": {"tex": "ch03_math.tex", "bib": "references.bib", "main": "main.tex", "number": 3,
+            "sections": ["sec:absolute_geometry"]},
 }
 
 WARN = []
+GLOBAL_LABELS = {}   # labels of all published chapters, so a chapter can refer to another tab
+
+OMITTED = "SITEOMITTEDSECTIONS"
+def select_sections(tex, keep):
+    """Keep the text before the first \\section and the sections whose label is in keep; of the
+    others keep only the heading. A marker paragraph goes before the first omitted section."""
+    starts = [m.start() for m in re.finditer(r"\\section\*?\{", tex)]
+    if not starts: return tex
+    out = [tex[:starts[0]]]; marked = False
+    for a, b in zip(starts, starts[1:] + [len(tex)]):
+        part = tex[a:b]
+        _, j = balanced(part, part.index("{"))
+        lm = re.compile(r"\s*\\label\{([^}]*)\}").match(part, j)
+        if lm and lm.group(1) in keep:
+            out.append(part); continue
+        if not marked:
+            out.append("\n\n" + OMITTED + "\n\n"); marked = True
+        out.append(part[:lm.end() if lm else j] + "\n\n")
+    return "".join(out)
 def warn(msg):
     WARN.append(msg)
 
@@ -244,9 +271,9 @@ class Chapter:
         return re.sub(one + r'(?:(?:\s|&nbsp;)*[,;]?(?:\s|&nbsp;)*' + one + ')+', merge, body)
 
     def ref(self, label, cref):
-        if label not in self.labels:
+        if label not in self.labels and label not in GLOBAL_LABELS:
             warn("unresolved reference: " + label); return "??"
-        text, anchor = self.labels[label]
+        text, anchor = self.labels.get(label) or GLOBAL_LABELS[label]
         return '<a class="xref" href="#' + anchor + '">' + text + "</a>"
 
     def text(self, s, math_ok=True):
@@ -277,6 +304,7 @@ class Chapter:
                 if name == "ldots": out.append("…"); i = j; continue
                 if name == "S": out.append("§"); i = j; continue
                 if name == ",": out.append("\u2009"); i = j; continue
+                if name in ("quad", "qquad"): out.append("\u2003" * (1 if name == "quad" else 2)); i = j; continue
                 if name in (" ", "\n"): out.append(" "); i = j; continue
                 if name in ("&", "%", "$", "#", "_"): out.append(html.escape(name)); i = j; continue
                 if name in ("itshape", "small", "centering", "noindent", "clearpage", "newpage"): i = j; continue
@@ -316,8 +344,8 @@ class Chapter:
 
     def first_pass(self, s):
         """Assign numbers to labels (sections, figures, notes, enumerate items)."""
-        sec = sub = fig = 0; boxno = dict.fromkeys(BOXES, 0)
-        for m in re.finditer(r"\\(section|subsection)\*?\{|\\begin\{(figure|historicalnote|remark|enumerate)\}", s):
+        sec = sub = fig = 0; boxno = dict.fromkeys(BOXES, 0); self.boxnum = {}
+        for m in re.finditer(r"\\(section|subsection)\*?\{|\\begin\{(figure|enumerate|" + "|".join(BOXES) + r")\}", s):
             kind = m.group(1) or m.group(2)
             if kind == "section":
                 sec += 1; sub = 0; anchor = "s%d-%d" % (self.num, sec); text = "Section %d.%d" % (self.num, sec)
@@ -335,8 +363,9 @@ class Chapter:
                 if lm: self.labels[lm.group(1)] = ("Figure %d.%d" % (self.num, fig), "fig-%d-%d" % (self.num, fig))
             elif kind in BOXES:
                 name, pre = BOXES[kind]
-                boxno[kind] += 1; j = m.end()
+                boxno[kind] += 1; _, j = opt_arg(s, m.end())
                 _, j = req_arg(s, j); lab, j = req_arg(s, j)
+                self.boxnum[(kind, lab)] = boxno[kind]
                 self.labels[pre + ":" + lab] = ("%s %d.%d" % (name, self.num, boxno[kind]), pre + "-" + lab)
             elif kind == "enumerate":
                 body, _ = self.env_body(s, m.start(), "enumerate")
@@ -410,24 +439,30 @@ class Chapter:
             i = j
         return out
 
-    def render(self, s, overrides):
-        self.first_pass(s)
-        html_out = []; sec = sub = 0; fig = 0; boxno = dict.fromkeys(BOXES, 0)
-        for b in self.blocks(s):
+    def render(self, s, overrides, full=None):
+        if not hasattr(self, "boxnum"): self.first_pass(full or s)
+        self.sec = self.sub = self.fig = 0
+        return "\n\n".join(self.render_blocks(self.blocks(s), overrides))
+
+    def render_blocks(self, blocks, overrides):
+        html_out = []
+        for b in blocks:
             kind = b[0]
             if kind == "chapter":
                 html_out.append('<p class="eyebrow">Chapter %d</p>\n<h2 class="ch-title">%s</h2>' % (self.num, b[1]))
                 if overrides.get("after_title_html"): html_out.append(overrides["after_title_html"])
             elif kind == "section":
-                sec += 1; sub = 0
+                self.sec += 1; self.sub = 0; sec = self.sec
                 html_out.append('<h2 class="sec" id="s%d-%d" data-key="%s"><span class="no">%d.%d</span>%s</h2>' %
                                 (self.num, sec, html.escape(b[2] or b[1]), self.num, sec, self.text(b[1])))
             elif kind == "subsection":
-                sub += 1
+                self.sub += 1; sec, sub = self.sec, self.sub
                 html_out.append('<h3 id="s%d-%d-%d" data-key="%s"><span class="no">%d.%d.%d</span>%s</h3>' %
                                 (self.num, sec, sub, html.escape(b[2] or re.sub(r"\\\w+|[{}`']", "", b[1]).strip()), self.num, sec, sub, self.text(b[1])))
             elif kind == "displaymath":
-                html_out.append('<div class="math-display">$$' + html.escape(b[1], quote=False) + "$$</div>")
+                html_out.append(self.display(b[1]))
+            elif kind == "para" and b[1] == OMITTED:
+                html_out.append('<p class="draftnote">%s</p>' % overrides.get("omitted_note", "The other sections of this chapter are in preparation."))
             elif kind == "para":
                 h = self.text(b[1]); cls = ""
                 plain = re.sub("<[^>]+>", "", h)
@@ -440,14 +475,25 @@ class Chapter:
             elif kind == "env":
                 env, body = b[1], b[2]
                 if env == "figure":
-                    fig += 1; html_out.append(self.figure(body, fig))
+                    self.fig += 1; html_out.append(self.figure(body, self.fig))
                 elif env in BOXES:
                     name, pre = BOXES[env]
-                    boxno[env] += 1
-                    title, j = req_arg(body, 0); lab, j = req_arg(body, j)
-                    inner = "".join("<p>%s</p>" % self.text(p) for p in re.split(r"\n\s*\n", body[j:]) if p.strip())
-                    html_out.append('<aside class="hnote" id="%s-%s">\n  <p class="hn-title">%s %d.%d <em>%s</em></p>\n  %s\n</aside>' %
-                                    (pre, lab, name, self.num, boxno[env], self.text(title), inner))
+                    _, j = opt_arg(body, 0)                      # e.g. [noframe]: PDF layout only
+                    title, j = req_arg(body, j); lab, j = req_arg(body, j)
+                    inner = "\n  ".join(self.render_blocks(self.blocks(body[j:]), overrides))
+                    html_out.append('<aside class="hnote box-%s" id="%s-%s">\n  <p class="hn-title">%s %d.%d <em>%s</em></p>\n  %s\n</aside>' %
+                                    (env, pre, lab, name, self.num, self.boxnum[(env, lab)], self.text(title), inner))
+                elif env == "proof":
+                    head, j = opt_arg(body, 0)
+                    inner = "\n  ".join(self.render_blocks(self.blocks(body[j:]), overrides))
+                    lead = '<em class="proof-head">%s.</em> ' % self.text(head or "Proof")
+                    inner = re.sub(r"^<p>", "<p>" + lead, inner, count=1) if inner.startswith("<p>") else "<p>" + lead + "</p>" + inner
+                    qed = '<span class="qed" aria-hidden="true">∎</span>'
+                    inner = inner[:-4] + qed + "</p>" if inner.endswith("</p>") else inner + "<p>" + qed + "</p>"
+                    html_out.append('<div class="proof">\n  %s\n</div>' % inner)
+                elif env in ("align", "align*", "equation", "equation*"):
+                    inner = body if env.startswith("equation") else "\\begin{aligned}" + body + "\\end{aligned}"
+                    html_out.append(self.display(inner))
                 elif env == "authorview":
                     # The author's own conclusions (grey in the PDF): set apart from cited material.
                     inner = "".join("<p>%s</p>" % self.text(p) for p in re.split(r"\n\s*\n", body) if p.strip())
@@ -456,11 +502,22 @@ class Chapter:
                     html_out.append(self.listing(env, body))
                 elif env == "quote":
                     html_out.append("<blockquote><p>%s</p></blockquote>" % self.text(body))
+                elif env == "center" and "\\begin{tikzpicture}" in body:
+                    tm = re.search(r"\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}", body, re.S)
+                    try:
+                        self.fig_inline = getattr(self, "fig_inline", 0) + 1
+                        html_out.append('<div class="fig-wrap">' + tikz2svg.convert(tm.group(0), "Diagram", "c%d_%d" % (self.num, self.fig_inline)) + "</div>")
+                    except tikz2svg.Unsupported as why:
+                        warn("diagram inside the text cannot be converted (%s); skipped" % why)
                 elif env == "center":
                     html_out.append(self.center(body))
                 else:
                     warn("unknown environment " + env + " (skipped)")
-        return "\n\n".join(html_out)
+        return html_out
+
+    def display(self, m):
+        m = re.sub(r"\\(qedhere|nonumber|notag)\b|\\label\{[^}]*\}", "", m).strip()
+        return '<div class="math-display">$$' + html.escape(m, quote=False) + "$$</div>"
 
     def listing(self, env, body):
         opt, _ = opt_arg(body, 0)
@@ -557,7 +614,8 @@ def main():
     lock_path = os.path.join(ROOT, "tools", "figures.lock.json")
     lock = json.load(open(lock_path)) if os.path.exists(lock_path) else {}
 
-    for tab, cfg in CHAPTERS.items():
+    built = {}
+    for tab, cfg in CHAPTERS.items():          # first pass over all chapters: labels for cross-tab links
         tex = strip_comments(open(os.path.join(a.thesis, cfg["tex"]), encoding="utf-8").read())
         bib = parse_bib(open(os.path.join(a.thesis, cfg["bib"]), encoding="utf-8").read())
         seen = {}
@@ -572,6 +630,12 @@ def main():
                 if l in dup:
                     bib[k]["_label"] = l + "abcdefgh"[cnt.get(l, 0)]; cnt[l] = cnt.get(l, 0) + 1
         ch = Chapter(cfg["number"], bib)
+        ch.first_pass(tex)
+        GLOBAL_LABELS.update(ch.labels)
+        shown = select_sections(tex, set(cfg["sections"])) if cfg.get("sections") else tex
+        built[tab] = (cfg, ch, shown)
+
+    for tab, (cfg, ch, tex) in built.items():
         ov = overrides.get(tab, {})
         bib_heading = "Bibliography"
         if cfg.get("main"):       # the heading of the PDF's \printbibliography, so site and PDF agree
@@ -592,6 +656,14 @@ def main():
         marker = "<!--BUILD:%s-->" % tab.upper()
         assert marker in page, marker
         page = page.replace(marker, body)
+
+    # References to parts that are not on the site (sections not yet shown): plain text, no dead link.
+    ids = set(re.findall(r'id="([^"]+)"', page))
+    def unlink(m):
+        target = m.group(1)
+        if target in ids or re.fullmatch(r"ch\d+|sandbox|sb-[\w-]+", target): return m.group(0)
+        return '<span class="xref-off">%s</span>' % m.group(2)
+    page = re.sub(r'<a class="xref" href="#([^"]+)">(.*?)</a>', unlink, page)
 
     if a.accept_figures:
         json.dump(lock, open(lock_path, "w"), indent=2, sort_keys=True)
