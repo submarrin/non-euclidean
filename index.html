@@ -644,7 +644,7 @@ footer{max-width:84rem;margin:0 auto;padding:1.5rem 16px 2.5rem;border-top:1px s
 
 <h3 id="s3-1-1" data-key="subsec:pasch"><span class="no">3.1.1</span>Plane Separation, Pasch’s Theorem and the Crossbar Theorem</h3>
 
-<p>Euclid used several facts about betweenness that are obvious in a diagram but follow from none of his postulates; Pasch stated them as axioms in 1882 <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 14]" aria-label="Citation [Gre93, p. 14]">c</a> (<a class="xref" href="#s2-5">Section 2.5</a>). They are needed already in the first proofs of this chapter: in the exterior angle theorem, Euclid read off the diagram that a point lies inside an angle (<span class="xref-off">Theorem 3.3</span>). Two of these facts can each be taken as the axiom and the other proved: Pasch’s property of a triangle and the separation of the plane by a line.</p>
+<p>Euclid used several facts about betweenness that are obvious in a diagram but follow from none of his postulates; Pasch stated them as axioms in 1882 <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 14]" aria-label="Citation [Gre93, p. 14]">c</a> (<a class="xref" href="#s2-5">Section 2.5</a>). They are needed already in the first proofs of this chapter: in the exterior angle theorem, Euclid read off the diagram that a point lies inside an angle (<a class="xref" href="#thm-exterior_angle">Theorem 3.3</a>). Two of these facts can each be taken as the axiom and the other proved: Pasch’s property of a triangle and the separation of the plane by a line.</p>
 
 <aside class="hnote box-proposition" id="prop-plane_sep">
   <p class="hn-title">Proposition 3.1 <em>Plane Separation</em></p>
@@ -677,11 +677,116 @@ footer{max-width:84rem;margin:0 auto;padding:1.5rem 16px 2.5rem;border-top:1px s
 
 <p>The theorem starts from a segment joining the two sides of the angle. A statement that looks similar is false in hyperbolic geometry: not every point inside an angle lies on a segment joining a point of one side to a point of the other <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 81]" aria-label="Citation [Gre93, p. 81]">c</a>. That statement is Legendre’s hidden assumption (Lorenz’s statement, <a class="xref" href="#s2-5">Section 2.5</a>), which is equivalent to the parallel postulate <a class="cite" href="#bib-Gre93" data-cite="[Gre93, pp. 158–159]" aria-label="Citation [Gre93, pp. 158–159]">c</a>.</p>
 
-<p class="draftnote">The following sections are in preparation.</p>
-
 <h3 id="s3-1-2" data-key="subsec:absolute_theorems"><span class="no">3.1.2</span>Basic Theorems of Absolute Geometry</h3>
 
+<aside class="hnote box-theorem" id="thm-exterior_angle">
+  <p class="hn-title">Theorem 3.3 <em>Exterior Angle Theorem (Absolute Geometry)</em></p>
+  <p>(Greenberg <a class="cite" href="#bib-Gre93" data-cite="[Gre93, Thm. 4.2, p. 119]" aria-label="Citation [Gre93, Thm. 4.2, p. 119]">c</a>) An exterior angle of a triangle is strictly greater than either non-adjacent interior angle.</p>
+</aside>
+
+<div class="proof">
+  <p><em class="proof-head">Proof.</em> This is Euclid’s proof (<em>Elements</em> I.16), as Greenberg describes it <a class="cite" href="#bib-Gre93" data-cite="[Gre93, pp. 119–120]" aria-label="Citation [Gre93, pp. 119–120]">c</a>. Let $D$ lie on line $BC$ beyond $C$, so $\angle ACD$ is an exterior angle of $\triangle ABC$. Let $M$ be the midpoint of $AC$. Extend $BM$ beyond $M$ to a point $E$ with $ME = MB$.</p>
+  <div class="fig-wrap"><svg viewBox="-26.1 -319.0 676.2 345.1" role="img" aria-label="Diagram"><defs><marker id="c3_1-arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--fig-3)"/></marker></defs><path d="M0.0,-286.0 L0.0,-0.0 L455.0,-0.0 Z" stroke="var(--fig-1)" stroke-width="5.1" fill="none" stroke-linejoin="round"/><path d="M455.0,-0.0 L624.0,-0.0" stroke="var(--fig-1)" stroke-width="5.1" fill="none" stroke-linejoin="round"/><path d="M0.0,-0.0 L455.0,-286.0 L455.0,-0.0" stroke="var(--fig-1)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-dasharray="9.0 7.0"/><path d="M0.0,-286.0 L455.0,-286.0" stroke="var(--fig-1)" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-dasharray="9.0 7.0"/><path d="M227.5,-143.0 M220.6,-143.0 a6.9,6.9 0 1,0 13.8,0 a6.9,6.9 0 1,0 -13.8,0" stroke="none" stroke-width="2.5" fill="var(--fig-1)" stroke-linejoin="round"/><text x="208.5" y="-136.9" font-size="17" text-anchor="end" fill="var(--fig-1)"><tspan font-style="italic">M</tspan></text><path d="M455.0,-286.0 M448.1,-286.0 a6.9,6.9 0 1,0 13.8,0 a6.9,6.9 0 1,0 -13.8,0" stroke="none" stroke-width="2.5" fill="var(--fig-1)" stroke-linejoin="round"/><text x="460.2" y="-291.2" font-size="17" text-anchor="start" fill="var(--fig-1)"><tspan font-style="italic">E</tspan></text><text x="-5.2" y="-291.2" font-size="17" text-anchor="end" fill="var(--fig-1)"><tspan font-style="italic">A</tspan></text><text x="-5.2" y="18.3" font-size="17" text-anchor="end" fill="var(--fig-1)"><tspan font-style="italic">B</tspan></text><text x="455.0" y="18.3" font-size="17" text-anchor="middle" fill="var(--fig-1)"><tspan font-style="italic">C</tspan></text><text x="629.2" y="18.3" font-size="17" text-anchor="start" fill="var(--fig-1)"><tspan font-style="italic">D</tspan></text><path d="M102.6,-78.3 L115.1,-58.5" stroke="var(--fig-1)" stroke-width="5.1" fill="none" stroke-linejoin="round"/><path d="M112.5,-84.5 L124.9,-64.7" stroke="var(--fig-1)" stroke-width="5.1" fill="none" stroke-linejoin="round"/><path d="M330.1,-221.3 L342.6,-201.5" stroke="var(--fig-1)" stroke-width="5.1" fill="none" stroke-linejoin="round"/><path d="M340.0,-227.5 L352.4,-207.7" stroke="var(--fig-1)" stroke-width="5.1" fill="none" stroke-linejoin="round"/><path d="M120.0,-224.4 L107.5,-204.6" stroke="var(--fig-1)" stroke-width="5.1" fill="none" stroke-linejoin="round"/><path d="M347.5,-81.4 L335.0,-61.6" stroke="var(--fig-1)" stroke-width="5.1" fill="none" stroke-linejoin="round"/><text x="58.5" y="-26.4" font-size="17" text-anchor="middle" fill="var(--fig-1)">α</text><text x="403.0" y="-32.9" font-size="17" text-anchor="middle" fill="var(--fig-1)">∠<tspan font-style="italic">ECM</tspan></text><path d="M513.5,-15.6 L513.1,-18.7 L512.6,-21.8 L511.9,-24.9 L511.1,-27.9 L510.1,-30.9 L508.9,-33.8 L507.6,-36.6 L506.1,-39.4 L504.5,-42.1 L502.7,-44.7 L500.8,-47.1 L498.8,-49.5 L496.6,-51.8 L494.4,-54.0" stroke="var(--fig-3)" stroke-width="2.5" fill="none" stroke-linejoin="round" marker-end="url(#c3_1-arr1)"/><text x="578.5" y="-39.4" font-size="17" text-anchor="middle" fill="var(--fig-1)">∠<tspan font-style="italic">ACD</tspan></text></svg></div>
+  <p>Since $AM = CM$ and $BM = EM$, and the vertical angles at $M$ are equal, we have $\triangle AMB \cong \triangle CME$ (SAS). Therefore $\angle BAM = \angle ECM$. Euclid read off the diagram that $E$ lies inside $\angle ACD$; Greenberg fills this gap with the plane separation property (a line divides the plane into two half-planes): $E$ and $D$ lie on the same side of line $AC$, and $E$ and $A$ on the same side of line $CD$ <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 120]" aria-label="Citation [Gre93, p. 120]">c</a>. Hence ray $CE$ lies inside $\angle ACD$, so $\angle ECM &lt; \angle ACD$, and thus $\angle BAC = \angle BAM = \angle ECM &lt; \angle ACD$. For $\angle ABC$, the same construction with the midpoint of $BC$ shows $\angle ABC &lt; \angle BCF$, where $F$ lies on line $AC$ beyond $C$; and $\angle BCF = \angle ACD$ (vertical angles) <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 119]" aria-label="Citation [Gre93, p. 119]">c</a>.<span class="qed" aria-hidden="true">∎</span></p>
+</div>
+
+<aside class="hnote box-definition" id="def-saccheri">
+  <p class="hn-title">Definition 3.2 <em>Saccheri Quadrilateral</em></p>
+  <p>A <em>Saccheri quadrilateral</em> is a quadrilateral $ABCD$ in which $\angle DAB = \angle ABC = 90^\circ$ and $AD = BC$. The side $AB$ is called the <em>base</em>, the sides $AD$ and $BC$ are the <em>legs</em>, and $DC$ is the <em>summit</em>. The angles $\angle ADC$ and $\angle BCD$ are the <em>summit angles</em>. In absolute geometry the summit angles are always equal to each other, and they cannot be obtuse (Saccheri’s argument: the angle sum of the quadrilateral would exceed $360^\circ$); they are right in Euclidean geometry and acute in hyperbolic geometry <a class="cite" href="#bib-Gre93" data-cite="[Gre93, pp. 154–155]" aria-label="Citation [Gre93, pp. 154–155]">c</a>. (Obtuse summit angles occur only on the sphere, where the axioms of absolute geometry no longer hold; see <a class="xref" href="#s3-7">Section 3.7</a>.)</p>
+</aside>
+
+<aside class="hnote box-corollary" id="cor-saccheri_legendre">
+  <p class="hn-title">Corollary 3.1 <em>Saccheri–Legendre Theorem</em></p>
+  <p>(Greenberg <a class="cite" href="#bib-Gre93" data-cite="[Gre93, Thm. 4.4, p. 125]" aria-label="Citation [Gre93, Thm. 4.4, p. 125]">c</a>) In absolute geometry, the angle sum of every triangle satisfies</p>
+  <div class="math-display">$$\angle A + \angle B + \angle C \;\leq\; 180^\circ.$$</div>
+</aside>
+
+<div class="proof">
+  <p><em class="proof-head">Proof.</em> Greenberg gives the outline of this proof <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 125]" aria-label="Citation [Gre93, p. 125]">c</a>; the halving construction (doubling a median) is the one Galperin presents for Legendre <a class="cite" href="#bib-Gal20" data-cite="[Gal20, pp. 27–29]" aria-label="Citation [Gal20, pp. 27–29]">c</a>. The proof uses Archimedes’ axiom, without which the theorem cannot be proved (Dehn, 1900) <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 125]" aria-label="Citation [Gre93, p. 125]">c</a>. Suppose for contradiction that $\angle A + \angle B + \angle C = 180^\circ + \varepsilon$ for some $\varepsilon &gt; 0$.</p>
+  <p><b>Halving construction.</b> Let $M$ be the midpoint of $BC$. Extend $AM$ beyond $M$ to a point $D$ with $MD = MA$. Since $BM = CM$, $AM = MD$, and $\angle AMB = \angle DMC$ (vertical angles), SAS gives $\triangle ABM \cong \triangle DCM$. Writing $\alpha_1 = \angle BAM$ and $\alpha_2 = \angle MAC$ (so $\alpha_1 + \alpha_2 = \angle A$), the congruence yields $\angle CDM = \alpha_1$ and $\angle DCM = \angle B$. The angle sum of $\triangle ACD$ is:</p>
+  <ul>
+  <li>$\angle CAD = \alpha_2$   (since $A,M,D$ are collinear with $M$ between $A$ and $D$);</li>
+  <li>$\angle ADC = \alpha_1$;</li>
+  <li>$\angle ACD = \angle ACM + \angle MCD = \angle C + \angle B$   (since $M$ lies on $BC$ so $\angle ACM = \angle C$, and $\angle MCD = \angle B$ from the congruence).</li>
+</ul>
+  <p>Therefore</p>
+  <div class="math-display">$$S(\triangle ACD)
+  = \alpha_2 + (\angle B + \angle C) + \alpha_1
+  = \angle A + \angle B + \angle C
+  = 180^\circ + \varepsilon.$$</div>
+  <p>Since $\min(\alpha_1, \alpha_2) \leq \angle A/2$, the new triangle $\triangle ACD$ has the same angle sum but a vertex angle at most $\angle A/2$.</p>
+  <p><b>Iteration.</b> Applying the construction $n$ times yields a triangle $\triangle^{(n)}$ with $S = 180^\circ + \varepsilon$ and one angle $\leq \angle A/2^n$. Choose $n$ with $\angle A / 2^n &lt; \varepsilon$; call the resulting triangle $T'$ with angles $\alpha' \leq \angle A/2^n &lt; \varepsilon$, $\beta'$, $\gamma'$.</p>
+  <p><b>Contradiction.</b> From $\alpha' + \beta' + \gamma' = 180^\circ + \varepsilon$ and $\alpha' &lt; \varepsilon$, we get $\beta' + \gamma' &gt; 180^\circ$. But two angles of a triangle always sum to less than $180^\circ$ <a class="cite" href="#bib-Gre93" data-cite="[Gre93, Cor. 1, p. 124]" aria-label="Citation [Gre93, Cor. 1, p. 124]">c</a>: by <a class="xref" href="#thm-exterior_angle">Theorem 3.3</a>, the exterior angle at the vertex with angle $\beta'$ strictly exceeds $\gamma'$:</p>
+  <div class="math-display">$$180^\circ - \beta' &gt; \gamma'
+  \;\implies\; \beta' + \gamma' &lt; 180^\circ.$$</div>
+  <p>This contradicts $\beta' + \gamma' &gt; 180^\circ$.<span class="qed" aria-hidden="true">∎</span></p>
+</div>
+
+<aside class="hnote box-definition" id="def-defect">
+  <p class="hn-title">Definition 3.3 <em>Defect of a Triangle</em></p>
+  <p>The <em>defect</em> of a triangle $\triangle ABC$ is</p>
+  <div class="math-display">$$\defect{\triangle ABC}
+  \;=\; 180^\circ - (\angle A + \angle B + \angle C)
+  \;\geq\; 0.$$</div>
+  <p>In radians: $\delta = \pi - (A+B+C)$.</p>
+</aside>
+
+<aside class="hnote box-theorem" id="thm-defect_additive">
+  <p class="hn-title">Theorem 3.4 <em>Additivity of Defect</em></p>
+  <p>(Greenberg <a class="cite" href="#bib-Gre93" data-cite="[Gre93, Thm. 4.6, pp. 130–131]" aria-label="Citation [Gre93, Thm. 4.6, pp. 130–131]">c</a>) If $D$ lies on segment $AC$ of $\triangle ABC$, then</p>
+  <div class="math-display">$$\defect{\triangle ABC}
+  = \defect{\triangle ABD} + \defect{\triangle DBC}.$$</div>
+</aside>
+
+<div class="proof">
+  <p><em class="proof-head">Proof.</em> Let $\angle BDA = \varphi$, so $\angle BDC = 180^\circ - \varphi$. Let $\angle ABD = \beta_1$ and $\angle DBC = \beta_2$. Then:</p>
+  <div class="math-display">$$\begin{aligned}
+  \defect{\triangle ABD} + \defect{\triangle DBC}
+  &amp;= \bigl(180^\circ - \angle A - \beta_1 - \varphi\bigr)
+   + \bigl(180^\circ - \beta_2 - \angle C - (180^\circ-\varphi)\bigr) \\
+  &amp;= 180^\circ - \angle A - (\beta_1+\beta_2) - \angle C
+  = \defect{\triangle ABC}.
+\end{aligned}$$</div><p><span class="qed" aria-hidden="true">∎</span></p>
+</div>
+
+<aside class="hnote box-theorem" id="thm-legendre_dichotomy">
+  <p class="hn-title">Theorem 3.5 <em>Legendre’s Dichotomy</em></p>
+  <p>(Greenberg <a class="cite" href="#bib-Gre93" data-cite="[Gre93, Thm. 4.7 and Cor., pp. 131–134]" aria-label="Citation [Gre93, Thm. 4.7 and Cor., pp. 131–134]">c</a>) In absolute geometry, exactly one of the following holds:</p>
+  <ol class="roman">
+  <li>$\defect{\triangle} = 0$ for every triangle. <em>(Euclidean case: angle sum $= 180^\circ$ universally.)</em></li>
+  <li>$\defect{\triangle} &gt; 0$ for every triangle. <em>(Hyperbolic case: angle sum $&lt; 180^\circ$ universally.)</em></li>
+</ol>
+</aside>
+
+<div class="proof">
+  <p><em class="proof-head">Proof sketch.</em> By <a class="xref" href="#cor-saccheri_legendre">Corollary 3.1</a> every defect is $\geq 0$, so it is enough to show that if one triangle $\triangle_0$ has $\delta(\triangle_0) = 0$, then every triangle has defect $0$. Greenberg’s proof has five steps <a class="cite" href="#bib-Gre93" data-cite="[Gre93, pp. 131–134]" aria-label="Citation [Gre93, pp. 131–134]">c</a>. (1) The altitude from the vertex of the largest angle cuts $\triangle_0$ into two right triangles; by <a class="xref" href="#thm-defect_additive">Theorem 3.4</a> and non-negativity, both have defect $0$. (2) Two copies of such a right triangle, placed along the hypotenuse, form a rectangle. (3) Laying off copies of this rectangle (Archimedes’ axiom) gives rectangles as large as we like. (4) A diagonal cuts such a rectangle into two triangles of defect $0$; any right triangle can be placed in the right angle at a corner of a large enough rectangle, and applying <a class="xref" href="#thm-defect_additive">Theorem 3.4</a> twice shows that it has defect $0$. (5) Any triangle is cut by an altitude into two right triangles, so it has defect $0$ too. Historians credit this theorem to Saccheri and Legendre <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 134]" aria-label="Citation [Gre93, p. 134]">c</a>.<span class="qed" aria-hidden="true">∎</span></p>
+</div>
+
 <h3 id="s3-1-3" data-key="subsec:parallel_equivalents"><span class="no">3.1.3</span>Equivalents of the Parallel Postulate</h3>
+
+<aside class="hnote box-theorem" id="thm-equiv_parallel">
+  <p class="hn-title">Theorem 3.6 <em>Four Equivalences of the Parallel Postulate</em></p>
+  <p>Within absolute geometry (Groups I–IV), the following four statements are mutually equivalent:</p>
+  <ol class="axioms">
+  <li id="P1"><span class="lab">(P1)</span><span><b>Playfair’s axiom:</b> through a point not on a line, there exists exactly one parallel.</span></li>
+  <li id="P2"><span class="lab">(P2)</span><span><b>Angle sum $= 180^\circ$:</b> every triangle has angle sum exactly $180^\circ$.</span></li>
+  <li id="P3"><span class="lab">(P3)</span><span><b>Wallis’s postulate:</b> for any triangle and any segment, there exists a similar triangle with that segment as a side.</span></li>
+  <li id="P4"><span class="lab">(P4)</span><span><b>Rectangle existence:</b> there exists a quadrilateral with four right angles.</span></li>
+</ol>
+</aside>
+
+<div class="proof">
+  <p><em class="proof-head">Proof sketch.</em> We establish the cycle $(P1)\Rightarrow(P2)\Rightarrow(P4)\Rightarrow(P1)$ and the equivalence $(P1)\Leftrightarrow(P3)$, following Greenberg <a class="cite" href="#bib-Gre93" data-cite="[Gre93, pp. 128–134, 152–157]" aria-label="Citation [Gre93, pp. 128–134, 152–157]">c</a>. In absolute geometry a parallel through $P$ always exists (the perpendicular to the perpendicular from $P$ to $\ell$) <a class="cite" href="#bib-Gre93" data-cite="[Gre93, p. 118]" aria-label="Citation [Gre93, p. 118]">c</a>, so (P1) says that there is <em>at most</em> one; this is Hilbert’s parallel postulate in Greenberg’s terms.</p>
+  <p><b>(P1)$\Rightarrow$(P2)</b> <a class="cite" href="#bib-Gre93" data-cite="[Gre93, Prop. 4.11, p. 130]" aria-label="Citation [Gre93, Prop. 4.11, p. 130]">c</a>. Given $\triangle ABC$, let $\ell$ be the parallel to $BC$ through $A$, and let $C_1$, $C_2$ be points of $\ell$ on either side of $A$, with $C_1$ on the side of line $AB$ away from $C$. Playfair’s axiom implies the converse of the alternate interior angle theorem (parallel lines make equal alternate angles with a transversal) <a class="cite" href="#bib-Gre93" data-cite="[Gre93, Prop. 4.8, p. 129]" aria-label="Citation [Gre93, Prop. 4.8, p. 129]">c</a>. Transversal $AB$ gives $\angle BAC_1 = \angle ABC$ and transversal $AC$ gives $\angle CAC_2 = \angle BCA$. The three angles at $A$ fill a straight angle: $\angle BAC_1 + \angle BAC + \angle CAC_2 = 180^\circ$, which yields $\angle ABC + \angle BAC + \angle BCA = 180^\circ$.</p>
+  <p><b>(P2)$\Rightarrow$(P4)</b> <a class="cite" href="#bib-Gre93" data-cite="[Gre93, Thm. 4.7, steps 1–2, pp. 131–133]" aria-label="Citation [Gre93, Thm. 4.7, steps 1–2, pp. 131–133]">c</a>. Take a right triangle $CDB$ with the right angle at $D$. Its angle sum is $180^\circ$ by (P2), so $\angle DBC + \angle BCD = 90^\circ$. On the other side of $BC$ from $D$, lay off $\angle BCE = \angle DBC$ with $CE = BD$. Then $\triangle CDB \cong \triangle BEC$ (SAS), so the angle at $E$ is right, and at $C$ and at $B$ the two angles add up to $\angle BCE + \angle BCD = \angle DBC + \angle BCD = 90^\circ$. So $CDBE$ has four right angles.</p>
+  <p><b>(P4)$\Rightarrow$(P1)</b> <a class="cite" href="#bib-Gre93" data-cite="[Gre93, pp. 156–157]" aria-label="Citation [Gre93, pp. 156–157]">c</a>. The existence of a rectangle is Clairaut’s axiom. By <a class="xref" href="#thm-legendre_dichotomy">Theorem 3.5</a> (its proof passes through a rectangle), every triangle has angle sum $180^\circ$, and, cutting along a diagonal, every convex quadrilateral has angle sum $360^\circ$. Let $P$ be a point not on $\ell$, $Q$ the foot of the perpendicular from $P$ to $\ell$, and $m$ the perpendicular to $PQ$ at $P$. Let $n$ be another line through $P$, and take $Y$ on the ray of $n$ that lies between $m$ and ray $PQ$. Let $X$ be the foot of the perpendicular from $Y$ to $m$, and $S$ the foot of the perpendicular from $Y$ to line $PQ$. The quadrilateral $PXYS$ has three right angles and angle sum $360^\circ$, so it is a rectangle, and $PS = XY$. By Aristotle’s axiom (Greenberg, <a class="xref" href="#ch3">Chapter 3</a>) $Y$ can be chosen with $XY &gt; PQ$; then $PS &gt; PQ$, so $Q$ lies between $P$ and $S$, and $Y$ lies on the other side of $\ell$ from $P$. Hence $n$ meets $\ell$ between $P$ and $Y$, and $m$ is the only parallel to $\ell$ through $P$.</p>
+  <p><b>(P3)$\Rightarrow$(P1)</b> <a class="cite" href="#bib-Gre93" data-cite="[Gre93, pp. 153–154]" aria-label="Citation [Gre93, pp. 153–154]">c</a>. This is Wallis’s own argument. With $P$, $Q$, $m$ and $p$ as above, take $R$ on the ray of $n$ between $m$ and ray $PQ$, and let $S$ be the foot of the perpendicular from $R$ to line $PQ$. Wallis’s postulate applied to $\triangle PSR$ and the segment $PQ$ gives a triangle $PQT \sim PSR$, with $T$ on the same side of $PQ$ as $R$. Then $\angle QPT = \angle SPR$, so $T$ lies on $n$, and $\angle PQT$ is right, so $T$ lies on $\ell$. Hence $n$ meets $\ell$.</p>
+  <p><b>(P1)$\Rightarrow$(P3).</b> Given $\triangle ABC$ and a segment $DE$, lay off at $D$ and at $E$, on the same side of $DE$, angles equal to $\angle A$ and $\angle B$. By (P2) their sum is less than $180^\circ$, so by Euclid’s fifth postulate, which is equivalent to (P1) <a class="cite" href="#bib-Gre93" data-cite="[Gre93, Thm. 4.5, p. 128]" aria-label="Citation [Gre93, Thm. 4.5, p. 128]">c</a>, the two rays meet in a point $F$. By (P2) the angle at $F$ equals $\angle C$, so $\triangle DEF \sim \triangle ABC$.<span class="qed" aria-hidden="true">∎</span></p>
+</div>
+
+<p>For teaching, this means that Playfair’s axiom, the $180^\circ$ angle-sum rule, Wallis’s similar triangles and the existence of rectangles are four forms of the same assumption. Dropping one of them drops all of them. If Playfair’s axiom fails for one point and one line, it fails for all <a class="cite" href="#bib-Ale50" data-cite="[Ale50, pp. 31–32]" aria-label="Citation [Ale50, pp. 31–32]">c</a>, and the resulting geometry is hyperbolic.</p>
+
+<p class="draftnote">The following sections are in preparation.</p>
 
 <h2 class="sec" id="s3-2" data-key="sec:hyperbolic_axioms"><span class="no">3.2</span>Hyperbolic Geometry: The Lobachevsky Postulate</h2>
 
@@ -700,6 +805,8 @@ footer{max-width:84rem;margin:0 auto;padding:1.5rem 16px 2.5rem;border-top:1px s
   <dl>
     <dt id="bib-Ale50">[Ale50]</dt>
     <dd>Pavel Sergeyevich Alexandrov. <i>Chto takoe neevklidova geometriia [What Is Non-Euclidean Geometry]</i>. Moscow: Izdatel'stvo APN RSFSR, 1950. In Russian.</dd>
+    <dt id="bib-Gal20">[Gal20]</dt>
+    <dd>Grigory A. Galperin. “Teoremy Lezhandra o summe uglov treugol'nika v absoliutnoi i giperbolicheskoi geometriiakh [Legendre's Theorems on the Sum of the Angles of a Triangle in Absolute and Hyperbolic Geometry]”. In: <i>Matematicheskoe prosveshchenie</i>, 3rd ser. 25 (2020), pp. 19–37. In Russian.</dd>
     <dt id="bib-Gre93">[Gre93]</dt>
     <dd>Marvin Jay Greenberg. <i>Euclidean and Non-Euclidean Geometries: Development and History</i>. 3rd ed. New York: W. H. Freeman, 1993. ISBN: 0-7167-2446-4.</dd>
     <dt id="bib-Hil02">[Hil02]</dt>
