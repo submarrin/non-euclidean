@@ -39,7 +39,7 @@ CHAPTERS = {
     # tools/overrides.json ("omitted_note"). Numbers of sections, boxes and figures are counted
     # on the whole file, so they agree with the PDF.
     "ch3": {"tex": "ch03_math.tex", "bib": "references.bib", "main": "main.tex", "number": 3,
-            "sections": ["subsec:pasch"]},
+            "sections": ["subsec:pasch", "subsec:absolute_theorems", "subsec:parallel_equivalents"]},
 }
 
 WARN = []
