@@ -73,7 +73,6 @@ function draw() {
   ctx.clearRect(0, 0, V.w, V.h);
   ctx.fillStyle = COL.sheet; ctx.fillRect(0, 0, V.w, V.h);
   // axes
-  stroke([[-10, 0], [10, 0]], COL.rule, 1); stroke([[0, -10], [0, 10]], COL.rule, 1);
   // the absolute
   if (K < -1e-9) {
     const r = 1 / Math.sqrt(-K), o = scr([0, 0]);
@@ -83,6 +82,13 @@ function draw() {
   } else if (K > 1e-9) {
     const r = 1 / Math.sqrt(K), o = scr([0, 0]);
     ctx.strokeStyle = COL.accent; ctx.lineWidth = 1.6; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.arc(o[0], o[1], r * V.s, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+  }
+  stroke([[-10, 0], [10, 0]], COL.muted, 1); stroke([[0, -10], [0, 10]], COL.muted, 1);
+  {
+    const ox = scr([0, 0]), head = (x, y, dx, dy) => { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 9 * dx - 4 * dy, y - 9 * dy + 4 * dx); ctx.lineTo(x - 9 * dx + 4 * dy, y - 9 * dy - 4 * dx); ctx.closePath(); ctx.fill(); };
+    ctx.fillStyle = COL.muted; head(V.w - 4, ox[1], 1, 0); head(ox[0], 4, 0, -1);
+    ctx.font = `italic 600 15px ${COL.body}`; ctx.fillStyle = COL.ink;
+    ctx.fillText("x", V.w - 14, ox[1] - 9); ctx.fillText("y", ox[0] + 9, 16);
   }
   const p = st.pts, F = st.fig, segs = F === "segment" ? [["P", "Q"]] : F === "triangle" ? [["A", "B"], ["B", "C"], ["C", "A"]] : [];
   if (st.lines) segs.forEach(([a, b]) => { const L = fullLine(p[a], p[b]); if (L) stroke(L, COL.accent, 1.2, [5, 4]); });

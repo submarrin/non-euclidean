@@ -36,7 +36,7 @@ button,select,input{font:inherit}
 .masthead .back:hover{color:var(--accent)}
 .masthead h1{font-family:var(--f-display);font-weight:600;font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.1;margin:.2rem 0 0}
 .masthead p{margin:.15rem 0 0;font-family:var(--f-ui);font-size:.82rem;color:var(--muted)}
-.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--sheet)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--sheet)}
 .seg button{border:0;background:none;color:var(--muted);padding:.32rem .7rem;cursor:pointer;font-size:.8rem;font-family:var(--f-ui)}
 .seg button+button{border-left:1px solid var(--rule)}
 .seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--ink);font-weight:600}

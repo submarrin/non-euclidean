@@ -238,6 +238,28 @@ export const SURFACES = {
   }
 };
 
+/* a graph z = f(x, y) whose derivatives are taken by central differences */
+function graphFD(o) {
+  const g = param(Object.assign({ pos: (x, y) => [x, y, o.f(x, y)] }, o));
+  g.kind = "graph"; g.uPer = false; g.vPer = false;
+  return g;
+}
+SURFACES.ripple = {
+  name: "Ripple", group: "var",
+  params: [
+    { id: "h", label: "height h", min: 0, max: 0.8, step: 0.01, value: 0.3 },
+    { id: "w", label: "wavelength λ", min: 0.6, max: 3, step: 0.05, value: 1.4 }
+  ],
+  make({ h, w }) {
+    return graphFD({
+      f: (x, y) => h * Math.cos(2 * Math.PI * Math.hypot(x, y) / w),
+      uMin: -2.6, uMax: 2.6, vMin: -2.6, vMax: 2.6, K0: null,
+      tex: String.raw`z = h\cos\dfrac{2\pi\sqrt{x^2+y^2}}{\lambda}`,
+      Ktex: String.raw`K = \dfrac{f_{xx}f_{yy}-f_{xy}^2}{(1+f_x^2+f_y^2)^2}`
+    });
+  }
+};
+
 export function makeSurface(id, values) {
   const def = SURFACES[id], p = {};
   def.params.forEach(q => { p[q.id] = values && values[q.id] != null ? values[q.id] : q.value; });

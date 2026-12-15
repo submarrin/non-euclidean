@@ -28,12 +28,13 @@ const DEFAULTS = {
   minding: { P: [0.05, 0.5], tri: [[0, 0.38], [0.22, 0.5], [0.07, 0.66]], rho: 0.6 },
   torus: { P: [0.05, 0.02], tri: [[0, 0], [0.16, 0.11], [0.06, 0.34]], rho: 0.8 },
   saddle: { P: [0.6, 0.55], tri: [[0.3, 0.3], [0.72, 0.38], [0.5, 0.72]], rho: 0.8 },
-  hill: { P: [0.58, 0.56], tri: [[0.35, 0.385], [0.65, 0.385], [0.5, 0.67]], rho: 0.7 }
+  hill: { P: [0.58, 0.56], tri: [[0.35, 0.385], [0.65, 0.385], [0.5, 0.67]], rho: 0.7 },
+  ripple: { P: [0.62, 0.55], tri: [[0.42, 0.42], [0.6, 0.45], [0.5, 0.6]], rho: 0.4 }
 };
 const st = {
   surf: "pseudosphere", values: {}, color: "K", tool: "triangle",
   P: null, tri: [null, null, null], next: 0, rho: 0.8,
-  grid: true, axes: false
+  grid: true, axes: true
 };
 
 let S = null;              // the current surface (from curv-math)
@@ -131,6 +132,14 @@ function clearOverlay() {
   labelsEl.innerHTML = ""; labels.length = 0;
 }
 
+/* a letter drawn in 3D (for the axes) */
+function textSprite(text, p, color, size) {
+  const cv = document.createElement("canvas"); cv.width = 64; cv.height = 64; const c = cv.getContext("2d");
+  c.font = "italic 600 44px Georgia, 'Times New Roman', serif"; c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, 32, 34);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true }));
+  sp.position.set(p[0], p[1], p[2]); sp.scale.set(size, size, 1); sp.renderOrder = 5; return sp;
+}
+
 /* HTML labels that follow 3D points */
 const labelsEl = $("labels"), labels = [];
 function label(text, p) { const d = document.createElement("div"); d.className = "lbl"; d.textContent = text; labelsEl.appendChild(d); labels.push({ d, p }); }
@@ -153,7 +162,38 @@ function cmap(x, range) {
   const s = Math.pow(Math.abs(t), 0.75);
   return t < 0 ? mix(zero, neg, s) : mix(zero, pos, s);
 }
-let cRange = 1;
+let cRange = 1, surfVals = null, surfGrid = null, cutLines = null;
+/* height of each vertex above the tangent plane at P: (X - P).n */
+function tangentValues(pos, vals) {
+  if (!st.P) { vals.fill(0); return; }
+  const P = pt(st.P), n = M.local(S, P.u, P.v).n;
+  for (let k = 0; k < vals.length; k++) vals[k] = (pos[3 * k] - P.p[0]) * n[0] + (pos[3 * k + 1] - P.p[1]) * n[1] + (pos[3 * k + 2] - P.p[2]) * n[2];
+}
+/* recolour for a new P without rebuilding the mesh, and draw the curve where the plane cuts the surface */
+function recolourTangent() {
+  if (!surfMesh || st.color !== "T") { if (cutLines) cutLines.visible = false; return; }
+  const geo = surfMesh.geometry, pos = geo.attributes.position.array, col = geo.attributes.color.array, vals = surfVals;
+  tangentValues(pos, vals);
+  const abs = Array.from(vals, Math.abs).sort((a, b) => a - b);
+  cRange = Math.max(abs[Math.floor(0.9 * (abs.length - 1))] || 0, 1e-3);
+  for (let k = 0; k < vals.length; k++) col.set(cmap(vals[k], cRange), 3 * k);
+  geo.attributes.color.needsUpdate = true;
+  // marching squares on the parameter grid: segments where (X - P).n changes sign
+  const [nu, nv] = surfGrid, seg = [];
+  const at = (a, b) => { const t = vals[a] / (vals[a] - vals[b]); return [pos[3 * a] + t * (pos[3 * b] - pos[3 * a]), pos[3 * a + 1] + t * (pos[3 * b + 1] - pos[3 * a + 1]), pos[3 * a + 2] + t * (pos[3 * b + 2] - pos[3 * a + 2])]; };
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+    const a = j * (nu + 1) + i, b = a + 1, d = a + nu + 2, c = a + nu + 1;
+    const pts = [];
+    [[a, b], [b, d], [d, c], [c, a]].forEach(([x, y]) => { if ((vals[x] > 0) !== (vals[y] > 0)) pts.push(at(x, y)); });
+    if (pts.length >= 2) seg.push(...pts[0], ...pts[1]);
+    if (pts.length === 4) seg.push(...pts[2], ...pts[3]);
+  }
+  if (cutLines) { world.remove(cutLines); cutLines.geometry.dispose(); cutLines.material.dispose(); }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(seg, 3));
+  cutLines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: new THREE.Color(COL.ink).getHex() }));
+  world.add(cutLines);
+  updateLegend();
+}
 
 /* ---------------- building the surface mesh ---------------- */
 function gridSize() {
@@ -175,8 +215,11 @@ function buildSurface() {
     const g = M.local(S, u, v);
     pos.set(g.p, 3 * k); nor.set(g.n, 3 * k); uv[2 * k] = s; uv[2 * k + 1] = t;
     vals[k] = st.color === "H" ? g.H : g.K;
+    if (st.color === "T") vals[k] = 0;
     box.expandByPoint(new THREE.Vector3(...g.p));
   }
+  surfVals = vals; surfGrid = [nu, nv];
+  if (st.color === "T") tangentValues(pos, vals);
   // colour range: the constant value if K is constant, else a high percentile of |value|
   const abs = Array.from(vals, Math.abs).filter(Number.isFinite).sort((a, b) => a - b);
   const p95 = abs[Math.floor(0.95 * (abs.length - 1))] || 0, mx = abs[abs.length - 1] || 0;
@@ -213,8 +256,14 @@ function buildSurface() {
   const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
   world.position.copy(c).multiplyScalar(-1);
   SIZE = Math.max(sz.x, sz.y, sz.z);
-  if (axes) { world.remove(axes); }
-  axes = new THREE.AxesHelper(0.6 * SIZE); axes.visible = st.axes; world.add(axes);
+  if (axes) { world.remove(axes); axes.traverse(x => { x.geometry && x.geometry.dispose(); if (x.material) { x.material.map && x.material.map.dispose(); x.material.dispose(); } }); }
+  axes = new THREE.Group(); axes.visible = st.axes; world.add(axes);
+  const AL = 0.62 * SIZE, axCol = new THREE.Color(COL.muted).getHex();
+  [["x", [1, 0, 0]], ["y", [0, 1, 0]], ["z", [0, 0, 1]]].forEach(([n, d]) => {
+    const a = new THREE.ArrowHelper(new THREE.Vector3(...d), new THREE.Vector3(0, 0, 0), AL, axCol, 0.07 * SIZE, 0.035 * SIZE);
+    axes.add(a);
+    axes.add(textSprite(n, [d[0] * AL * 1.1, d[1] * AL * 1.1, d[2] * AL * 1.1], COL.ink, 0.07 * SIZE));
+  });
   updateLegend();
 }
 
@@ -277,6 +326,7 @@ function hitToPoint(hit) {
 let dragging = null, fullTimer = 0;
 function compute(full) {
   clearOverlay(); setWarn("");
+  recolourTangent();
   triRes = null; intRes = null; circRes = null;
   if (st.tool === "inspect" && st.P) drawPoint();
   if (st.tool === "triangle") drawTriangle(full);
@@ -290,10 +340,33 @@ function drawPoint() {
   dot3(P.p, COL.ink).userData.handle = "P";
   label("P", P.p);
   arrow(P.p, g.n, L, COL.ink);
-  // tangent plane
-  const q = new THREE.Mesh(new THREE.PlaneGeometry(0.55 * SIZE, 0.55 * SIZE), new THREE.MeshBasicMaterial({ color: new THREE.Color(COL.ink).getHex(), transparent: true, opacity: COL.dark ? 0.14 : 0.1, side: THREE.DoubleSide, depthWrite: false }));
-  q.position.set(...P.p); q.lookAt(new THREE.Vector3(...M.add(P.p, g.n)));
-  overlay.add(q);
+  // tangent plane at P, a square along the principal directions, with a grid
+  const hw = 0.42 * SIZE, c = (x, y) => M.add(P.p, M.add(M.scl(g.d1, x), M.scl(g.d2, y)));
+  const corners = [c(-hw, -hw), c(hw, -hw), c(hw, hw), c(-hw, hw)];
+  const pg = new THREE.BufferGeometry();
+  pg.setAttribute("position", new THREE.Float32BufferAttribute([...corners[0], ...corners[1], ...corners[2], ...corners[0], ...corners[2], ...corners[3]], 3));
+  overlay.add(new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: new THREE.Color(COL.accent).getHex(), transparent: true, opacity: COL.dark ? 0.2 : 0.16, side: THREE.DoubleSide, depthWrite: false })));
+  const gl = [];
+  for (let i = -4; i <= 4; i++) { const t = hw * i / 4; gl.push(...c(t, -hw), ...c(t, hw), ...c(-hw, t), ...c(hw, t)); }
+  const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.Float32BufferAttribute(gl, 3));
+  overlay.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: new THREE.Color(COL.accent).getHex(), transparent: true, opacity: 0.55 })));
+  // Dupin indicatrix: k1 x^2 + k2 y^2 = +-eps in the tangent plane (normal curvature kn = k1 cos^2 + k2 sin^2)
+  const km = Math.max(Math.abs(g.k1), Math.abs(g.k2));
+  if (km > 1e-6) {
+    const r0 = 0.15 * SIZE, eps = r0 * r0 * km, lift = M.scl(g.n, 0.004 * SIZE);
+    [1, -1].forEach(sg => {
+      let run = [];
+      const flush = () => { if (run.length > 1) polyline(run, sg > 0 ? COL.warm : COL.accent, 2.6, { top: true }); run = []; };
+      for (let i = 0; i <= 360; i++) {
+        const f = 2 * Math.PI * i / 360, kn = g.k1 * Math.cos(f) ** 2 + g.k2 * Math.sin(f) ** 2;
+        if (sg * kn <= 1e-9) { flush(); continue; }
+        const r = Math.sqrt(eps / Math.abs(kn));
+        if (r > hw) { flush(); continue; }
+        run.push(M.add(c(r * Math.cos(f), r * Math.sin(f)), lift));
+      }
+      flush();
+    });
+  }
   {
     const a = 0.24 * SIZE;
     polyline([M.add(P.p, M.scl(g.d1, -a)), M.add(P.p, M.scl(g.d1, a))], COL.accent, 3.5);
@@ -380,12 +453,15 @@ function updateReadout() {
     h += `<dt>normal n</dt><dd>(${fmt(g.n[0], 2)}, ${fmt(g.n[1], 2)}, ${fmt(g.n[2], 2)})</dd>`;
     if (S.K0 != null) h += `<dt>K of the surface</dt><dd>${fmt(S.K0, 4)} everywhere</dd>`;
     h += `</dl>`;
-    h += `<p style="color:var(--muted);font-size:.8rem;margin:.5rem 0 0">Lines through P: principal directions (k₁ solid, k₂ dashed). Grey square: tangent plane. Arrow: normal. The sign of H depends on which side the normal points to; K does not.</p>`;
+    const dupin = Math.abs(g.K) < 1e-6 * Math.max(1, g.k1 * g.k1 + g.k2 * g.k2) ? (Math.abs(g.k1) + Math.abs(g.k2) < 1e-6 ? "none: the surface is flat to second order at P" : "two parallel lines (K = 0)") : g.K > 0 ? "an ellipse (K > 0)" : "two hyperbolas with common asymptotes (K < 0)";
+    h += `<p style="color:var(--muted);font-size:.8rem;margin:.5rem 0 0">Blue square: the tangent plane at P, with its grid along the principal directions (k₁ solid, k₂ dashed). Arrow: the normal. The sign of H depends on which side the normal points to; K does not.</p>`;
+    h += `<p style="margin:.5rem 0 0"><b>Dupin indicatrix</b>: ${dupin}. It is the conic k₁x² + k₂y² = ±ε in the tangent plane: the shape of the cut by a plane parallel to the tangent plane and very close to it (orange above, blue below).</p>`;
+    h += `<p style="color:var(--muted);font-size:.8rem;margin:.3rem 0 0">Colour by “Above / below the tangent plane” to see the whole surface against the plane at P; the black curve is where the plane cuts the surface. Near P it is a single point when K > 0 and two crossing curves when K < 0.</p>`;
     h += `<div class="formula">${tex(String.raw`\mathrm{I}=\begin{pmatrix}E&F\\F&G\end{pmatrix}=\begin{pmatrix}${fmt(g.E)}&${fmt(g.F)}\\${fmt(g.F)}&${fmt(g.G)}\end{pmatrix},\quad \mathrm{II}=\begin{pmatrix}L&M\\M&N\end{pmatrix}=\begin{pmatrix}${fmt(g.L)}&${fmt(g.M)}\\${fmt(g.M)}&${fmt(g.N)}\end{pmatrix}`, true)}
       ${tex(String.raw`K=\frac{LN-M^2}{EG-F^2}=\frac{${fmt(g.L * g.N - g.M * g.M, 4)}}{${fmt(g.det, 4)}}=${fmt(g.K, 4)}`, true)}
       <span class="note">k₁ and k₂ are the eigenvalues of the shape operator I⁻¹·II.</span></div>`;
     R.innerHTML = h;
-    setLegendMark(st.color === "H" ? g.H : g.K);
+    setLegendMark(st.color === "H" ? g.H : st.color === "T" ? 0 : g.K);
     return;
   }
   setLegendMark(null);
@@ -486,6 +562,8 @@ function updateLegend() {
   for (let i = 0; i <= 20; i++) { const x = -cRange + 2 * cRange * i / 20, c = cmap(x, cRange); stops.push(`rgb(${c.map(v => Math.round(255 * new THREE.Color(v, 0, 0).convertLinearToSRGB().r)).join(",")}) ${i * 5}%`); }
   bar.style.background = `linear-gradient(90deg, ${stops.join(",")})`;
   const sym = st.color === "H" ? "H" : "K";
+  if (st.color === "T") { $("legmin").textContent = "below the plane"; $("legmax").textContent = "above the plane"; $("legmid").textContent = "on it"; return; }
+  $("legmid").textContent = "0";
   $("legmin").textContent = `${sym} ≤ ${fmt(-cRange, 2)}`; $("legmax").textContent = `${sym} ≥ ${fmt(cRange, 2)}`;
 }
 function setLegendMark(x) {

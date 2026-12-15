@@ -143,6 +143,7 @@ function draw2D(v, fig) {
   if (v.model === "uhp") {
     c.fillRect(0, 0, v.w, v.oy);
     c.beginPath(); c.moveTo(0, v.oy); c.lineTo(v.w, v.oy); c.stroke();
+    axisArrows(c, [v.w - 4, v.oy], [v.ox, 22], v.ox, v.oy);
     c.fillStyle = COL.muted; c.font = "11px " + getComputedStyle(document.body).getPropertyValue("--f-ui");
     const stp = v.span > 12 ? 10 : v.span > 6 ? 5 : v.span > 3 ? 2 : 1;
     for (let x = -Math.floor(v.span / stp) * stp; x <= v.span; x += stp) { const s = scr(v, [x, 0]); c.fillText(String(x).replace("-", "−"), s[0] - 3, v.oy + 13); }
@@ -171,6 +172,15 @@ function draw2D(v, fig) {
     else { c.fillStyle = COL.warm; c.fillText("ξ = ∞ (a horizontal horocycle)", 10, 34); }
   }
   fig.points.forEach(([n, X]) => { const s = scr(v, MODEL[v.model].to(X)); dotAt(c, s, COL.ink, 4.5); label(c, n, s); });
+}
+/* arrowheads and names x, y at the ends of the two axes of a 2D picture */
+function axisArrows(c, xEnd, yEnd, ox, oy) {
+  c.strokeStyle = COL.muted; c.fillStyle = COL.muted; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(ox, oy); c.lineTo(yEnd[0], yEnd[1]); c.stroke();
+  const head = (x, y, dx, dy) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x - 9 * dx - 4 * dy, y - 9 * dy + 4 * dx); c.lineTo(x - 9 * dx + 4 * dy, y - 9 * dy - 4 * dx); c.closePath(); c.fill(); };
+  head(xEnd[0], xEnd[1], 1, 0); head(yEnd[0], yEnd[1], 0, -1);
+  c.font = "italic 600 15px " + getComputedStyle(document.body).getPropertyValue("--f-body"); c.fillStyle = COL.ink;
+  c.fillText("x", xEnd[0] - 10, xEnd[1] - 9); c.fillText("y", yEnd[0] + 9, yEnd[1] + 6);
 }
 function dotAt(c, s, color, r, ring) {
   c.beginPath(); c.arc(s[0], s[1], r, 0, 2 * Math.PI);
@@ -289,16 +299,21 @@ function buildFixed() {
     const disk = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color(COL.ink).getHex(), transparent: true, opacity: COL.dark ? 0.08 : 0.05, side: THREE.DoubleSide, depthWrite: false }));
     disk.position.z = t; fixed.add(disk);
   });
-  // axis and the point S = (0,0,-1)
-  line3(fixed, [[0, 0, -1.1], [0, 0, TMAX + 0.2]], COL.muted, 1, { opacity: 0.6 });
+  // axes x, y, t with arrows and names, and the point S = (0,0,-1)
+  const axc = new THREE.Color(COL.muted).getHex();
+  [["x", [1, 0, 0], 2.2, [0, 0, 0]], ["y", [0, 1, 0], 2.2, [0, 0, 0]], ["t", [0, 0, 1], TMAX + 1.3, [0, 0, -1.1]]].forEach(([n, d, len, o]) => {
+    fixed.add(new THREE.ArrowHelper(new THREE.Vector3(...d), new THREE.Vector3(...o), len, axc, 0.14, 0.07));
+    const tip = [o[0] + d[0] * (len + 0.18), o[1] + d[1] * (len + 0.18), o[2] + d[2] * (len + 0.18)];
+    sprite(n, tip, COL.ink, fixed, 0.34);
+  });
   const s = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(COL.ink).getHex() }));
   s.position.set(0, 0, -1); fixed.add(s);
 }
-function sprite(text, p, color) {
+function sprite(text, p, color, group, size) {
   const cv = document.createElement("canvas"); cv.width = 64; cv.height = 64; const c = cv.getContext("2d");
   c.font = "italic 600 40px Georgia, serif"; c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, 32, 34);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true }));
-  sp.position.set(p[0], p[1], p[2]); sp.scale.set(0.22, 0.22, 1); over.add(sp);
+  sp.position.set(p[0], p[1], p[2]); sp.scale.set(size || 0.22, size || 0.22, 1); (group || over).add(sp);
 }
 function draw3D(fig) {
   over.children.slice().forEach(o => { over.remove(o); o.traverse(x => { x.geometry && x.geometry.dispose(); if (x.material) { if (x.material.map) x.material.map.dispose(); const i = mats.indexOf(x.material); if (i >= 0) mats.splice(i, 1); x.material.dispose(); } }); });

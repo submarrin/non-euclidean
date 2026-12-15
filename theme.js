@@ -32,13 +32,12 @@
     css.textContent = ".theme-btn{font:1.05rem/1 system-ui,-apple-system,'Segoe UI',sans-serif;width:2.1rem;height:2.1rem;border-radius:50%;" +
       "border:1px solid var(--rule);background:var(--sheet,var(--paper));color:var(--ink);cursor:pointer;display:inline-flex;" +
       "align-items:center;justify-content:center;padding:0;flex:0 0 auto;align-self:center}" +
-      ".theme-btn:hover{border-color:var(--accent)}.theme-slot{margin-left:auto;display:flex;align-items:center}";
+      ".theme-btn:hover{border-color:var(--accent)}.theme-slot{position:absolute;top:.85rem;right:1rem;z-index:30;display:flex}.masthead{padding-right:3.9rem!important}";
     document.head.appendChild(css);
     btn = document.createElement("button");
     btn.type = "button"; btn.className = "theme-btn";
     btn.addEventListener("click", window.neTheme.toggle);
-    var host = document.querySelector("[data-theme-slot]") || document.querySelector(".masthead");
-    if (!host) return;
+    var host = document.body;   // the same corner of the window on every page
     var slot = document.createElement("div"); slot.className = "theme-slot"; slot.appendChild(btn);
     host.appendChild(slot);
     paint();
