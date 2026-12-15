@@ -64,6 +64,20 @@ camera.up.set(0, 0, 1);
 camera.position.set(6, -7, 4.5);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = 0.12;
+function dolly(f) {
+  const off = camera.position.clone().sub(controls.target);
+  off.setLength(THREE.MathUtils.clamp(off.length() * f, 0.08 * SIZE, 12 * SIZE));
+  camera.position.copy(controls.target).add(off);
+}
+// our own wheel zoom, proportional to the scroll amount; runs before OrbitControls (capture) and stops it
+document.getElementById("view").addEventListener("wheel", e => {
+  e.preventDefault(); e.stopPropagation();
+  const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+  dolly(Math.exp(dy * (e.ctrlKey ? 0.008 : 0.002)));
+}, { passive: false, capture: true });
+let gScale = 1;
+document.getElementById("view").addEventListener("gesturestart", e => { e.preventDefault(); gScale = 1; });
+document.getElementById("view").addEventListener("gesturechange", e => { e.preventDefault(); dolly(gScale / e.scale); gScale = e.scale; });
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f96, 1.1));
 const sun = new THREE.DirectionalLight(0xffffff, 1.4);
 camera.add(sun); sun.position.set(2, 3, 1); scene.add(camera);
@@ -91,9 +105,18 @@ function polyline(pts, color, width, opts) {
   if (opts.top) { l.material.depthTest = false; }
   overlay.add(l); return l;
 }
-function dot3(p, color, r) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(r || 0.02 * SIZE, 20, 14), new THREE.MeshBasicMaterial({ color }));
-  m.position.set(p[0], p[1], p[2]); overlay.add(m); return m;
+/* markers keep the same size on screen (radius in pixels), however far the camera is */
+const unitBall = new THREE.SphereGeometry(1, 20, 14);
+function dot3(p, color) {
+  const m = new THREE.Mesh(unitBall, new THREE.MeshBasicMaterial({ color }));
+  m.userData.px = 5.5; m.userData.shared = true;
+  m.position.set(p[0], p[1], p[2]); overlay.add(m); sizeDot(m); return m;
+}
+const _w = new THREE.Vector3();
+function sizeDot(m) {
+  m.getWorldPosition(_w);
+  const d = camera.position.distanceTo(_w), h = view.clientHeight || 600;
+  m.scale.setScalar(d * 2 * Math.tan(camera.fov * Math.PI / 360) / h * m.userData.px);
 }
 function arrow(p, d, len, color, opts) {
   const a = new THREE.ArrowHelper(new THREE.Vector3(...M.unit(d)), new THREE.Vector3(...p), len, new THREE.Color(color).getHex(), 0.22 * len, 0.11 * len);
@@ -104,7 +127,7 @@ function arrow(p, d, len, color, opts) {
 function clearOverlay() {
   overlay.children.slice().forEach(o => {
     overlay.remove(o);
-    o.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) { const i = lineMats.indexOf(x.material); if (i >= 0) lineMats.splice(i, 1); x.material.dispose(); } });
+    o.traverse(x => { if (x.geometry && !(x.userData && x.userData.shared)) x.geometry.dispose(); if (x.material) { const i = lineMats.indexOf(x.material); if (i >= 0) lineMats.splice(i, 1); x.material.dispose(); } });
   });
   labelsEl.innerHTML = ""; labels.length = 0;
 }
@@ -265,7 +288,7 @@ function compute(full) {
 
 function drawPoint() {
   const P = pt(st.P), g = M.local(S, P.u, P.v), L = 0.32 * SIZE;
-  dot3(P.p, COL.ink, 0.022 * SIZE).userData.handle = "P";
+  dot3(P.p, COL.ink).userData.handle = "P";
   label("P", P.p);
   arrow(P.p, g.n, L, COL.ink);
   // tangent plane
@@ -294,11 +317,16 @@ function drawTriangle(full) {
   }
   // angle arcs at the corners
   const corners = [[A, triRes.edges[0].tStart, M.scl(triRes.edges[2].tEnd, -1)], [B, triRes.edges[1].tStart, M.scl(triRes.edges[0].tEnd, -1)], [C, triRes.edges[2].tStart, M.scl(triRes.edges[1].tEnd, -1)]];
-  const rr = 0.09 * SIZE;
+  // each arc point is the end of a short geodesic from the corner, so the arc lies on the surface
+  const rr = Math.min(0.07 * SIZE, 0.22 * Math.min(...triRes.sides));
   corners.forEach(([P, a, b]) => {
     a = M.unit(a); const bb = M.unit(M.sub(b, M.scl(a, M.dot(a, b)))), ang = Math.acos(Math.max(-1, Math.min(1, M.dot(a, M.unit(b)))));
-    const arc = []; for (let i = 0; i <= 24; i++) { const t = ang * i / 24; arc.push(M.add(P.p, M.add(M.scl(a, rr * Math.cos(t)), M.scl(bb, rr * Math.sin(t))))); }
-    polyline(arc, COL.warm, 2.4, { top: true });
+    const arc = [];
+    for (let i = 0; i <= 18; i++) {
+      const t = ang * i / 18, g = M.geodesicFrom(S, P, M.add(M.scl(a, Math.cos(t)), M.scl(bb, Math.sin(t))), rr, 8);
+      if (!g.stop) arc.push(g.pts3[g.pts3.length - 1]);
+    }
+    if (arc.length > 1) polyline(arc, COL.warm, 1.8);
   });
   if (full) {
     intRes = M.integrate(S, A, B, C, triRes);
@@ -324,7 +352,7 @@ function drawTransport() {
 
 function drawCircle() {
   const P = pt(st.P);
-  dot3(P.p, COL.ink, 0.022 * SIZE).userData.handle = "P";
+  dot3(P.p, COL.ink).userData.handle = "P";
   label("P", P.p);
   const rays = 180;
   circRes = M.geodesicCircle(S, P, st.rho, rays);
@@ -616,8 +644,8 @@ const EXPS = [
     go() { st.values = { R: 1 }; setSurface("cylinder"); setTool("triangle"); } }
 ];
 function buildExps() {
-  $("exps").innerHTML = EXPS.map((e, i) => `<li><button type="button" data-e="${i}"><span class="tr">from level ${e.tr}</span><b>${e.t}</b><span>${e.d}</span></button></li>`).join("");
-  $("exps").querySelectorAll("button").forEach(b => b.onclick = () => { EXPS[+b.dataset.e].go(); view.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+  $("exps").innerHTML = EXPS.map((e, i) => `<li><button type="button" data-e="${i}"><span class="tr">Level ${e.tr} · ${["Look", "Measure", "Formulas"][e.tr - 1]}</span><b>${e.t}</b><span>${e.d}</span></button></li>`).join("");
+  $("exps").querySelectorAll("button").forEach(b => b.onclick = () => { const e = EXPS[+b.dataset.e]; if (st.track < e.tr) setTrack(e.tr); e.go(); view.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
 }
 
 /* ---------------- resize and render loop ---------------- */
@@ -629,6 +657,7 @@ function resize() {
 new ResizeObserver(resize).observe(view);
 renderer.setAnimationLoop(() => {
   controls.update();
+  overlay.children.forEach(o => { if (o.userData && o.userData.px) sizeDot(o); });
   renderer.render(scene, camera);
   placeLabels();
 });
