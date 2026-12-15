@@ -302,18 +302,24 @@ function buildFixed() {
   // axes x, y, t with arrows and names, and the point S = (0,0,-1)
   const axc = new THREE.Color(COL.muted).getHex();
   [["x", [1, 0, 0], 2.2, [0, 0, 0]], ["y", [0, 1, 0], 2.2, [0, 0, 0]], ["t", [0, 0, 1], TMAX + 1.3, [0, 0, -1.1]]].forEach(([n, d, len, o]) => {
-    fixed.add(new THREE.ArrowHelper(new THREE.Vector3(...d), new THREE.Vector3(...o), len, axc, 0.14, 0.07));
+    { const ah = new THREE.ArrowHelper(new THREE.Vector3(...d), new THREE.Vector3(...o), len, axc, 0.09, 0.035); [ah.line.material, ah.cone.material].forEach(mm => { mm.transparent = true; mm.opacity = 0.8; }); fixed.add(ah); }
     const tip = [o[0] + d[0] * (len + 0.18), o[1] + d[1] * (len + 0.18), o[2] + d[2] * (len + 0.18)];
-    sprite(n, tip, COL.ink, fixed, 0.34);
+    sprite(n, tip, COL.ink, fixed, 0.42, true);
   });
   const s = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(COL.ink).getHex() }));
   s.position.set(0, 0, -1); fixed.add(s);
 }
-function sprite(text, p, color, group, size) {
+function sprite(text, p, color, group, size, boxed) {
   const cv = document.createElement("canvas"); cv.width = 64; cv.height = 64; const c = cv.getContext("2d");
-  c.font = "italic 600 40px Georgia, serif"; c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, 32, 34);
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true }));
-  sp.position.set(p[0], p[1], p[2]); sp.scale.set(size || 0.22, size || 0.22, 1); (group || over).add(sp);
+  if (boxed) {
+    c.beginPath(); c.roundRect ? c.roundRect(10, 10, 44, 44, 9) : c.rect(10, 10, 44, 44);
+    c.fillStyle = COL.sheet; c.globalAlpha = 0.92; c.fill(); c.globalAlpha = 1; c.lineWidth = 2; c.strokeStyle = COL.rule; c.stroke();
+  }
+  c.font = boxed ? "italic 400 30px 'Literata', Georgia, serif" : "italic 600 40px Georgia, serif"; c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, 32, 34);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, transparent: true }));
+  sp.position.set(p[0], p[1], p[2]); sp.scale.set(size || 0.22, size || 0.22, 1);
+  (group || over).add(sp);
 }
 function draw3D(fig) {
   over.children.slice().forEach(o => { over.remove(o); o.traverse(x => { x.geometry && x.geometry.dispose(); if (x.material) { if (x.material.map) x.material.map.dispose(); const i = mats.indexOf(x.material); if (i >= 0) mats.splice(i, 1); x.material.dispose(); } }); });

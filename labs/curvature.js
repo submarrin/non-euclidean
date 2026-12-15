@@ -46,7 +46,7 @@ function readColours() {
   const cs = getComputedStyle(document.documentElement);
   const g = n => cs.getPropertyValue(n).trim();
   COL = {
-    scene: g("--scene"), ink: g("--ink"), muted: g("--muted"), accent: g("--accent"),
+    scene: g("--scene"), ink: g("--ink"), muted: g("--muted"), accent: g("--accent"), sheet: g("--sheet"),
     warm: g("--warm"), surf0: g("--surf0"), rule: g("--rule"),
     dark: (window.neTheme ? window.neTheme.isDark() : matchMedia("(prefers-color-scheme: dark)").matches)
   };
@@ -119,8 +119,8 @@ function sizeDot(m) {
   m.scale.setScalar(d * 2 * Math.tan(camera.fov * Math.PI / 360) / h * m.userData.px);
 }
 function arrow(p, d, len, color, opts) {
-  const a = new THREE.ArrowHelper(new THREE.Vector3(...M.unit(d)), new THREE.Vector3(...p), len, new THREE.Color(color).getHex(), 0.22 * len, 0.11 * len);
-  a.line.material.linewidth = 2;
+  const hl = Math.min(0.2 * len, 0.04 * SIZE);
+  const a = new THREE.ArrowHelper(new THREE.Vector3(...M.unit(d)), new THREE.Vector3(...p), len, new THREE.Color(color).getHex(), hl, 0.42 * hl);
   if (opts && opts.opacity != null) { [a.line.material, a.cone.material].forEach(m => { m.transparent = true; m.opacity = opts.opacity; }); }
   overlay.add(a); return a;
 }
@@ -134,10 +134,16 @@ function clearOverlay() {
 
 /* a letter drawn in 3D (for the axes) */
 function textSprite(text, p, color, size) {
-  const cv = document.createElement("canvas"); cv.width = 64; cv.height = 64; const c = cv.getContext("2d");
-  c.font = "italic 600 44px Georgia, 'Times New Roman', serif"; c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, 32, 34);
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true }));
-  sp.position.set(p[0], p[1], p[2]); sp.scale.set(size, size, 1); sp.renderOrder = 5; return sp;
+  // a small rounded box with a thin border and an italic letter
+  const cv = document.createElement("canvas"); cv.width = 96; cv.height = 96; const c = cv.getContext("2d");
+  const r = 14, x0 = 16, y0 = 16, w = 64;
+  c.beginPath(); c.moveTo(x0 + r, y0); c.arcTo(x0 + w, y0, x0 + w, y0 + w, r); c.arcTo(x0 + w, y0 + w, x0, y0 + w, r); c.arcTo(x0, y0 + w, x0, y0, r); c.arcTo(x0, y0, x0 + w, y0, r); c.closePath();
+  c.fillStyle = COL.sheet || "#fff"; c.globalAlpha = 0.92; c.fill(); c.globalAlpha = 1; c.lineWidth = 2.5; c.strokeStyle = COL.rule; c.stroke();
+  c.font = "italic 400 44px 'Literata', Georgia, 'Times New Roman', serif"; c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, 48, 50);
+  // fixed size on screen, whatever the zoom
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, transparent: true, sizeAttenuation: false }));
+  sp.position.set(p[0], p[1], p[2]); sp.scale.set(0.042, 0.042, 1); sp.renderOrder = 5; return sp;
 }
 
 /* HTML labels that follow 3D points */
@@ -249,7 +255,7 @@ function buildSurface() {
     const a = j * (nu + 1) + i, b = a + 1; lp.push(...pos.slice(3 * a, 3 * a + 3), ...pos.slice(3 * b, 3 * b + 3));
   }
   const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(lp, 3));
-  gridLines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: new THREE.Color(COL.ink).getHex(), transparent: true, opacity: COL.dark ? 0.16 : 0.13 }));
+  gridLines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: new THREE.Color(COL.ink).getHex(), transparent: true, opacity: COL.dark ? 0.22 : 0.2 }));
   gridLines.visible = st.grid; world.add(gridLines);
 
   // centre the surface and fit the camera
@@ -260,9 +266,10 @@ function buildSurface() {
   axes = new THREE.Group(); axes.visible = st.axes; world.add(axes);
   const AL = 0.62 * SIZE, axCol = new THREE.Color(COL.muted).getHex();
   [["x", [1, 0, 0]], ["y", [0, 1, 0]], ["z", [0, 0, 1]]].forEach(([n, d]) => {
-    const a = new THREE.ArrowHelper(new THREE.Vector3(...d), new THREE.Vector3(0, 0, 0), AL, axCol, 0.07 * SIZE, 0.035 * SIZE);
+    const a = new THREE.ArrowHelper(new THREE.Vector3(...d), new THREE.Vector3(0, 0, 0), AL, axCol, 0.03 * SIZE, 0.012 * SIZE);
+    [a.line.material, a.cone.material].forEach(m => { m.transparent = true; m.opacity = 0.8; });
     axes.add(a);
-    axes.add(textSprite(n, [d[0] * AL * 1.1, d[1] * AL * 1.1, d[2] * AL * 1.1], COL.ink, 0.07 * SIZE));
+    axes.add(textSprite(n, [d[0] * AL * 1.12, d[1] * AL * 1.12, d[2] * AL * 1.12], COL.ink, 0.06 * SIZE));
   });
   updateLegend();
 }
@@ -333,30 +340,32 @@ function compute(full) {
   if (st.tool === "circle" && st.P) drawCircle();
   updateReadout();
   updateHint();
+  syncPBox();
 }
 
 function drawPoint() {
-  const P = pt(st.P), g = M.local(S, P.u, P.v), L = 0.32 * SIZE;
+  const P = pt(st.P), g = M.local(S, P.u, P.v), L = 0.2 * SIZE;
   dot3(P.p, COL.ink).userData.handle = "P";
   label("P", P.p);
   arrow(P.p, g.n, L, COL.ink);
   // tangent plane at P, a square along the principal directions, with a grid
-  const hw = 0.42 * SIZE, c = (x, y) => M.add(P.p, M.add(M.scl(g.d1, x), M.scl(g.d2, y)));
+  const hw = 0.2 * SIZE, c = (x, y) => M.add(P.p, M.add(M.scl(g.d1, x), M.scl(g.d2, y)));
   const corners = [c(-hw, -hw), c(hw, -hw), c(hw, hw), c(-hw, hw)];
   const pg = new THREE.BufferGeometry();
   pg.setAttribute("position", new THREE.Float32BufferAttribute([...corners[0], ...corners[1], ...corners[2], ...corners[0], ...corners[2], ...corners[3]], 3));
-  overlay.add(new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: new THREE.Color(COL.accent).getHex(), transparent: true, opacity: COL.dark ? 0.2 : 0.16, side: THREE.DoubleSide, depthWrite: false })));
+  overlay.add(new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: new THREE.Color(COL.accent).getHex(), transparent: true, opacity: COL.dark ? 0.26 : 0.2, side: THREE.DoubleSide, depthWrite: false })));
   const gl = [];
-  for (let i = -4; i <= 4; i++) { const t = hw * i / 4; gl.push(...c(t, -hw), ...c(t, hw), ...c(-hw, t), ...c(hw, t)); }
+  for (let i = -5; i <= 5; i++) { const t = hw * i / 5; gl.push(...c(t, -hw), ...c(t, hw), ...c(-hw, t), ...c(hw, t)); }
   const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.Float32BufferAttribute(gl, 3));
-  overlay.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: new THREE.Color(COL.accent).getHex(), transparent: true, opacity: 0.55 })));
+  overlay.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: new THREE.Color(COL.accent).getHex(), transparent: true, opacity: 0.45 })));
+  polyline([...corners, corners[0]], COL.accent, 1.8);
   // Dupin indicatrix: k1 x^2 + k2 y^2 = +-eps in the tangent plane (normal curvature kn = k1 cos^2 + k2 sin^2)
   const km = Math.max(Math.abs(g.k1), Math.abs(g.k2));
   if (km > 1e-6) {
-    const r0 = 0.15 * SIZE, eps = r0 * r0 * km, lift = M.scl(g.n, 0.004 * SIZE);
+    const r0 = 0.08 * SIZE, eps = r0 * r0 * km, lift = M.scl(g.n, 0.004 * SIZE);
     [1, -1].forEach(sg => {
       let run = [];
-      const flush = () => { if (run.length > 1) polyline(run, sg > 0 ? COL.warm : COL.accent, 2.6, { top: true }); run = []; };
+      const flush = () => { if (run.length > 1) polyline(run, sg > 0 ? COL.warm : COL.accent, 2, { top: true }); run = []; };
       for (let i = 0; i <= 360; i++) {
         const f = 2 * Math.PI * i / 360, kn = g.k1 * Math.cos(f) ** 2 + g.k2 * Math.sin(f) ** 2;
         if (sg * kn <= 1e-9) { flush(); continue; }
@@ -368,9 +377,9 @@ function drawPoint() {
     });
   }
   {
-    const a = 0.24 * SIZE;
-    polyline([M.add(P.p, M.scl(g.d1, -a)), M.add(P.p, M.scl(g.d1, a))], COL.accent, 3.5);
-    polyline([M.add(P.p, M.scl(g.d2, -a)), M.add(P.p, M.scl(g.d2, a))], COL.warm, 3.5, { dashed: true });
+    const a = 0.17 * SIZE;
+    polyline([M.add(P.p, M.scl(g.d1, -a)), M.add(P.p, M.scl(g.d1, a))], COL.accent, 2.4);
+    polyline([M.add(P.p, M.scl(g.d2, -a)), M.add(P.p, M.scl(g.d2, a))], COL.warm, 2.4, { dashed: true });
   }
 }
 
@@ -553,6 +562,34 @@ function updateTransBox() {
   const s = $("transT"); s.oninput = () => { transT = +s.value; redrawTransportOnly(); };
 }
 
+/* ---------------- sliders for the coordinates of P ---------------- */
+function pNames() {
+  if (S.kind === "graph") return [["x₀", false], ["y₀", false]];
+  if (S.kind === "rev") return [["angle φ", true], ["s (along the profile)", false]];
+  return [["u", false], ["v", false]];
+}
+function pValue(i) { const n = st.P[i]; return i === 0 ? S.uMin + n * (S.uMax - S.uMin) : S.vMin + n * (S.vMax - S.vMin); }
+function pText(i) { const [, ang] = pNames()[i], v = pValue(i); return ang ? fmt(v * DEG, 1) + "°" : fmt(v, 2); }
+function buildPBox() {
+  const box = $("pbox");
+  if (!(st.tool === "inspect" || st.tool === "circle") || !st.P) { box.innerHTML = ""; box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `<div style="font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:600">Point P <span style="letter-spacing:0;text-transform:none;font-weight:400">· click the surface or move the sliders</span></div>` +
+    pNames().map(([n], i) => `<div class="slider"><label for="pc${i}">${n}</label><input id="pc${i}" type="range" min="0" max="1" step="0.001" value="${st.P[i]}"><output id="pco${i}">${pText(i)}</output></div>`).join("") +
+    `<div style="font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums" id="pxyz"></div>`;
+  [0, 1].forEach(i => {
+    const inp = $("pc" + i);
+    inp.addEventListener("input", () => { st.P = st.P.slice(); st.P[i] = +inp.value; $("pco" + i).textContent = pText(i); schedule(false); });
+    inp.addEventListener("change", () => schedule(true));
+  });
+  syncPBox();
+}
+function syncPBox() {
+  if ($("pbox").hidden || !st.P || !$("pc0")) return;
+  [0, 1].forEach(i => { const inp = $("pc" + i); if (document.activeElement !== inp) inp.value = st.P[i]; $("pco" + i).textContent = pText(i); });
+  const P = pt(st.P); $("pxyz").textContent = `P = (${fmt(P.p[0], 2)}, ${fmt(P.p[1], 2)}, ${fmt(P.p[2], 2)})`;
+}
+
 /* ---------------- legend ---------------- */
 function updateLegend() {
   const bar = $("legbar");
@@ -639,14 +676,14 @@ function setSurface(id, keep) {
   M.SURFACES[id].params.forEach(q => { if (st.values[q.id] == null) st.values[q.id] = q.value; });
   buildParams();
   S = M.makeSurface(st.surf, st.values);
-  buildSurface(); updateFormula(); fitCamera("persp"); compute(true);
+  buildSurface(); updateFormula(); fitCamera("persp"); buildPBox(); compute(true);
 }
 function setTool(t) {
   stopTransport();
   st.tool = t; transRes = null;
   document.querySelectorAll("#tools [data-tool]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tool === t));
   if ((t === "inspect" || t === "circle") && !st.P) st.P = DEFAULTS[st.surf].P.slice();
-  compute(true);
+  buildPBox(); compute(true);
 }
 function setColour(c) {
   st.color = c;
