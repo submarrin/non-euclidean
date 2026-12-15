@@ -1,0 +1,658 @@
+/* Lab 1: curvature and surfaces. Drawing and interaction; the mathematics is in curv-math.js. */
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { Line2 } from "three/addons/lines/Line2.js";
+import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { LineGeometry } from "three/addons/lines/LineGeometry.js";
+import * as M from "./curv-math.js";
+
+const $ = id => document.getElementById(id);
+const TAU = 2 * Math.PI, DEG = 180 / Math.PI;
+const fmt = (x, d = 3) => {
+  if (x == null || !Number.isFinite(x)) return "–";
+  const s = Math.abs(x) < 0.5 * Math.pow(10, -d) ? (0).toFixed(d) : x.toFixed(d);
+  return s.replace(/^-/, "−");
+};
+const fdeg = (x, d = 1) => fmt(x * DEG, d) + "°";
+const tex = (s, display) => { try { return window.katex.renderToString(s, { throwOnError: false, displayMode: !!display }); } catch (e) { return s; } };
+
+/* ---------------- state ---------------- */
+// points are stored in normalised coordinates (s,t) in [0,1]^2 of the parameter rectangle,
+// so they survive a change of the surface's sliders
+const DEFAULTS = {
+  plane: { P: [0.55, 0.5], tri: [[0.35, 0.38], [0.65, 0.42], [0.5, 0.68]], rho: 1.2 },
+  sphere: { P: [0.05, 0.62], tri: [[0.02, 0.62], [0.2, 0.68], [0.1, 0.84]], rho: 1 },
+  cylinder: { P: [0.1, 0.5], tri: [[0, 0.3], [0.32, 0.5], [0.08, 0.8]], rho: 1 },
+  pseudosphere: { P: [0.06, 0.3], tri: [[0, 0.25], [0.25, 0.25], [0.12, 0.55]], rho: 0.8 },
+  dini: { P: [0.318, 0.557], tri: [[0.2387, 0.4143], [0.3024, 0.4857], [0.2706, 0.7714]], rho: 0.2 },
+  minding: { P: [0.05, 0.5], tri: [[0, 0.38], [0.22, 0.5], [0.07, 0.66]], rho: 0.6 },
+  torus: { P: [0.05, 0.02], tri: [[0, 0], [0.16, 0.11], [0.06, 0.34]], rho: 0.8 },
+  saddle: { P: [0.6, 0.55], tri: [[0.3, 0.3], [0.72, 0.38], [0.5, 0.72]], rho: 0.8 },
+  hill: { P: [0.58, 0.56], tri: [[0.35, 0.385], [0.65, 0.385], [0.5, 0.67]], rho: 0.7 }
+};
+const st = {
+  surf: "pseudosphere", values: {}, color: "K", tool: "triangle",
+  P: null, tri: [null, null, null], next: 0, rho: 0.8,
+  grid: true, axes: false, track: 2
+};
+try { const t = +localStorage.getItem("lab-track"); if (t >= 1 && t <= 3) st.track = t; } catch (e) {}
+
+let S = null;              // the current surface (from curv-math)
+let triRes = null, intRes = null, circRes = null, transRes = null;
+
+/* ---------------- colours from the page's CSS ---------------- */
+let COL = {};
+function readColours() {
+  const cs = getComputedStyle(document.documentElement);
+  const g = n => cs.getPropertyValue(n).trim();
+  COL = {
+    scene: g("--scene"), ink: g("--ink"), muted: g("--muted"), accent: g("--accent"),
+    warm: g("--warm"), surf0: g("--surf0"), rule: g("--rule"),
+    dark: matchMedia("(prefers-color-scheme: dark)").matches
+  };
+}
+readColours();
+
+/* ---------------- three.js scene ---------------- */
+const view = $("view");
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+view.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.01, 200);
+camera.up.set(0, 0, 1);
+camera.position.set(6, -7, 4.5);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.12;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f96, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+camera.add(sun); sun.position.set(2, 3, 1); scene.add(camera);
+
+const world = new THREE.Group(); scene.add(world);        // surface coordinates live here
+let surfMesh = null, gridLines = null, axes = null;
+const overlay = new THREE.Group(); world.add(overlay);     // geodesics, markers, arrows
+let SIZE = 3;                                              // size of the current surface
+const lineMats = [];
+
+function lineMat(color, width, dashed, opacity) {
+  const m = new LineMaterial({ color: new THREE.Color(color).getHex(), linewidth: width, dashed: !!dashed, transparent: opacity != null, opacity: opacity == null ? 1 : opacity });
+  if (dashed) { m.dashSize = 0.06 * SIZE; m.gapSize = 0.04 * SIZE; m.dashScale = 1; }
+  const r = renderer.getSize(new THREE.Vector2()); m.resolution.set(r.x, r.y);
+  lineMats.push(m); return m;
+}
+function polyline(pts, color, width, opts) {
+  opts = opts || {};
+  const flat = []; pts.forEach(p => flat.push(p[0], p[1], p[2]));
+  if (opts.closed && pts.length) flat.push(pts[0][0], pts[0][1], pts[0][2]);
+  const g = new LineGeometry(); g.setPositions(flat);
+  const l = new Line2(g, lineMat(color, width, opts.dashed, opts.opacity));
+  if (opts.dashed) l.computeLineDistances();
+  l.renderOrder = opts.top ? 3 : 1;
+  if (opts.top) { l.material.depthTest = false; }
+  overlay.add(l); return l;
+}
+function dot3(p, color, r) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r || 0.02 * SIZE, 20, 14), new THREE.MeshBasicMaterial({ color }));
+  m.position.set(p[0], p[1], p[2]); overlay.add(m); return m;
+}
+function arrow(p, d, len, color, opts) {
+  const a = new THREE.ArrowHelper(new THREE.Vector3(...M.unit(d)), new THREE.Vector3(...p), len, new THREE.Color(color).getHex(), 0.22 * len, 0.11 * len);
+  a.line.material.linewidth = 2;
+  if (opts && opts.opacity != null) { [a.line.material, a.cone.material].forEach(m => { m.transparent = true; m.opacity = opts.opacity; }); }
+  overlay.add(a); return a;
+}
+function clearOverlay() {
+  overlay.children.slice().forEach(o => {
+    overlay.remove(o);
+    o.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) { const i = lineMats.indexOf(x.material); if (i >= 0) lineMats.splice(i, 1); x.material.dispose(); } });
+  });
+  labelsEl.innerHTML = ""; labels.length = 0;
+}
+
+/* HTML labels that follow 3D points */
+const labelsEl = $("labels"), labels = [];
+function label(text, p) { const d = document.createElement("div"); d.className = "lbl"; d.textContent = text; labelsEl.appendChild(d); labels.push({ d, p }); }
+function placeLabels() {
+  const w = view.clientWidth, h = view.clientHeight, v = new THREE.Vector3();
+  labels.forEach(L => {
+    v.set(L.p[0], L.p[1], L.p[2]); world.localToWorld(v); v.project(camera);
+    L.d.style.left = ((v.x + 1) / 2 * w) + "px"; L.d.style.top = ((1 - v.y) / 2 * h) + "px";
+    L.d.style.display = v.z < 1 ? "" : "none";
+  });
+}
+
+/* ---------------- colour map ---------------- */
+const lerp = (a, b, t) => a + (b - a) * t;
+function mix(c1, c2, t) { return [lerp(c1.r, c2.r, t), lerp(c1.g, c2.g, t), lerp(c1.b, c2.b, t)]; }
+function cmap(x, range) {
+  const zero = new THREE.Color(COL.surf0), neg = new THREE.Color(COL.accent), pos = new THREE.Color(COL.warm);
+  if (st.color === "none" || !(range > 0)) return [zero.r, zero.g, zero.b];
+  let t = Math.max(-1, Math.min(1, x / range));
+  const s = Math.pow(Math.abs(t), 0.75);
+  return t < 0 ? mix(zero, neg, s) : mix(zero, pos, s);
+}
+let cRange = 1;
+
+/* ---------------- building the surface mesh ---------------- */
+function gridSize() {
+  if (S.kind === "graph") return [120, 120];
+  if (S.id === "dini") return [260, 70];
+  if (S.id === "torus") return [150, 70];
+  return [150, 90];
+}
+function buildSurface() {
+  if (surfMesh) { world.remove(surfMesh); surfMesh.geometry.dispose(); surfMesh.material.dispose(); }
+  if (gridLines) { world.remove(gridLines); gridLines.geometry.dispose(); gridLines.material.dispose(); }
+  const [nu, nv] = gridSize(), N = (nu + 1) * (nv + 1);
+  const pos = new Float32Array(3 * N), nor = new Float32Array(3 * N), col = new Float32Array(3 * N), uv = new Float32Array(2 * N);
+  const vals = new Float64Array(N);
+  let box = new THREE.Box3();
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+    const k = j * (nu + 1) + i, s = i / nu, t = j / nv;
+    const u = S.uMin + s * (S.uMax - S.uMin), v = S.vMin + t * (S.vMax - S.vMin);
+    const g = M.local(S, u, v);
+    pos.set(g.p, 3 * k); nor.set(g.n, 3 * k); uv[2 * k] = s; uv[2 * k + 1] = t;
+    vals[k] = st.color === "H" ? g.H : g.K;
+    box.expandByPoint(new THREE.Vector3(...g.p));
+  }
+  // colour range: the constant value if K is constant, else a high percentile of |value|
+  const abs = Array.from(vals, Math.abs).filter(Number.isFinite).sort((a, b) => a - b);
+  const p95 = abs[Math.floor(0.95 * (abs.length - 1))] || 0, mx = abs[abs.length - 1] || 0;
+  cRange = (mx - abs[0] < 1e-6 * Math.max(1, mx)) ? Math.max(mx * 1.25, 0.1) : Math.max(p95, 1e-3);
+  if (st.color === "K" && S.K0 != null) cRange = Math.max(Math.abs(S.K0) * 1.25, 0.25);
+  for (let k = 0; k < N; k++) col.set(cmap(vals[k], cRange), 3 * k);
+  const idx = [];
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+    const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1;
+    idx.push(a, b, d, a, d, c);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.78, metalness: 0, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
+  surfMesh = new THREE.Mesh(geo, mat); world.add(surfMesh);
+
+  // coordinate lines
+  const lp = [], every = [Math.max(1, Math.round(nu / 24)), Math.max(1, Math.round(nv / 12))];
+  for (let i = 0; i <= nu; i += every[0]) for (let j = 0; j < nv; j++) {
+    const a = j * (nu + 1) + i, b = a + nu + 1; lp.push(...pos.slice(3 * a, 3 * a + 3), ...pos.slice(3 * b, 3 * b + 3));
+  }
+  for (let j = 0; j <= nv; j += every[1]) for (let i = 0; i < nu; i++) {
+    const a = j * (nu + 1) + i, b = a + 1; lp.push(...pos.slice(3 * a, 3 * a + 3), ...pos.slice(3 * b, 3 * b + 3));
+  }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(lp, 3));
+  gridLines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: new THREE.Color(COL.ink).getHex(), transparent: true, opacity: COL.dark ? 0.16 : 0.13 }));
+  gridLines.visible = st.grid; world.add(gridLines);
+
+  // centre the surface and fit the camera
+  const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+  world.position.copy(c).multiplyScalar(-1);
+  SIZE = Math.max(sz.x, sz.y, sz.z);
+  if (axes) { world.remove(axes); }
+  axes = new THREE.AxesHelper(0.6 * SIZE); axes.visible = st.axes; world.add(axes);
+  updateLegend();
+}
+
+function fitCamera(kind) {
+  const d = 2.1 * SIZE + 1;
+  let dir;
+  if (kind === "top") dir = [0, -0.001, 1];
+  else if (kind === "side") dir = [0, -1, 0.08];
+  else if (kind === "high") dir = [0.8, 0.6, 0.95];
+  else dir = S.kind === "graph" ? [0.55, -0.8, 0.55] : [0.95, 0.55, 0.42];
+  const target = new THREE.Vector3(0, 0, 0);
+  if (kind === "focus" && st.P) {
+    const P = pt(st.P); const v = new THREE.Vector3(...P.p); world.localToWorld(v); target.copy(v);
+    const n = M.local(S, P.u, P.v).n;
+    dir = [n[0] + 0.3, n[1] - 0.3, n[2] + 0.3];
+    controls.target.copy(target);
+    const L = Math.hypot(...dir);
+    camera.position.set(target.x + dir[0] / L * SIZE * 0.9, target.y + dir[1] / L * SIZE * 0.9, target.z + dir[2] / L * SIZE * 0.9);
+    controls.update(); return;
+  }
+  const L = Math.hypot(...dir);
+  controls.target.copy(target);
+  camera.position.set(dir[0] / L * d, dir[1] / L * d, dir[2] / L * d);
+  controls.update();
+}
+
+/* ---------------- points ---------------- */
+function pt(n) {         // normalised (s,t) -> point record
+  const u = S.uMin + n[0] * (S.uMax - S.uMin), v = S.vMin + n[1] * (S.vMax - S.vMin);
+  return M.pointAt(S, u, v);
+}
+function norm2(u, v) { return [(u - S.uMin) / (S.uMax - S.uMin), (v - S.vMin) / (S.vMax - S.vMin)]; }
+
+/* ray from the mouse -> point on the surface (normalised coordinates) */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+function pick(ev, objs) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  return ray.intersectObjects(objs, false)[0] || null;
+}
+function hitToPoint(hit) {
+  let s = hit.uv.x, t = hit.uv.y;
+  let u = S.uMin + s * (S.uMax - S.uMin), v = S.vMin + t * (S.vMax - S.vMin);
+  const X = world.worldToLocal(hit.point.clone()), x = [X.x, X.y, X.z];
+  if (!S.sphereR) for (let it = 0; it < 4; it++) {        // a few Gauss–Newton steps onto the exact surface
+    const J = S.jet(u, v), r = M.sub(J.p, x);
+    const E = M.dot(J.pu, J.pu), F = M.dot(J.pu, J.pv), G = M.dot(J.pv, J.pv), det = E * G - F * F;
+    if (!(det > 1e-12)) break;
+    const a = M.dot(J.pu, r), b = M.dot(J.pv, r);
+    u -= (G * a - F * b) / det; v -= (E * b - F * a) / det;
+    v = Math.min(S.vMax, Math.max(S.vMin, v)); if (!S.uPer) u = Math.min(S.uMax, Math.max(S.uMin, u));
+  } else {
+    const q = M.sphereUV(S)(M.scl(M.unit(x), S.sphereR)); u = q[0]; v = q[1];
+  }
+  return norm2(u, v);
+}
+
+/* ---------------- computing and drawing ---------------- */
+let dragging = null, fullTimer = 0;
+function compute(full) {
+  clearOverlay(); setWarn("");
+  triRes = null; intRes = null; circRes = null;
+  if (st.tool === "inspect" && st.P) drawPoint();
+  if (st.tool === "triangle") drawTriangle(full);
+  if (st.tool === "circle" && st.P) drawCircle();
+  updateReadout();
+  updateHint();
+}
+
+function drawPoint() {
+  const P = pt(st.P), g = M.local(S, P.u, P.v), L = 0.32 * SIZE;
+  dot3(P.p, COL.ink, 0.022 * SIZE).userData.handle = "P";
+  label("P", P.p);
+  arrow(P.p, g.n, L, COL.ink);
+  // tangent plane
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(0.55 * SIZE, 0.55 * SIZE), new THREE.MeshBasicMaterial({ color: new THREE.Color(COL.ink).getHex(), transparent: true, opacity: COL.dark ? 0.14 : 0.1, side: THREE.DoubleSide, depthWrite: false }));
+  q.position.set(...P.p); q.lookAt(new THREE.Vector3(...M.add(P.p, g.n)));
+  q.userData.t2 = true; q.visible = st.track >= 2; overlay.add(q);
+  if (st.track >= 2) {
+    const a = 0.24 * SIZE;
+    polyline([M.add(P.p, M.scl(g.d1, -a)), M.add(P.p, M.scl(g.d1, a))], COL.accent, 3.5);
+    polyline([M.add(P.p, M.scl(g.d2, -a)), M.add(P.p, M.scl(g.d2, a))], COL.warm, 3.5, { dashed: true });
+  }
+}
+
+function drawTriangle(full) {
+  const n = st.tri.filter(Boolean).length, colsV = [COL.ink, COL.ink, COL.ink];
+  st.tri.forEach((q, i) => { if (!q) return; const P = pt(q); const m = dot3(P.p, colsV[i]); m.userData.handle = i; label("ABC"[i], P.p); });
+  if (n < 3) return;
+  const [A, B, C] = st.tri.map(pt);
+  triRes = M.triangle(S, A, B, C);
+  triRes.edges.forEach(e => polyline(e.pts3, COL.accent, 3.2));
+  if (!triRes.ok) {
+    setWarn(triRes.why === "leaves" ? "One side would leave the surface (over the rim or the edge), so this triangle cannot be drawn here. Move the corners." :
+      triRes.why === "antipodal" ? "Two corners are opposite each other: there are infinitely many shortest paths between them." :
+      "No geodesic was found between two of the corners. Move them closer together.");
+    return;
+  }
+  // angle arcs at the corners
+  const corners = [[A, triRes.edges[0].tStart, M.scl(triRes.edges[2].tEnd, -1)], [B, triRes.edges[1].tStart, M.scl(triRes.edges[0].tEnd, -1)], [C, triRes.edges[2].tStart, M.scl(triRes.edges[1].tEnd, -1)]];
+  const rr = 0.09 * SIZE;
+  corners.forEach(([P, a, b]) => {
+    a = M.unit(a); const bb = M.unit(M.sub(b, M.scl(a, M.dot(a, b)))), ang = Math.acos(Math.max(-1, Math.min(1, M.dot(a, M.unit(b)))));
+    const arc = []; for (let i = 0; i <= 24; i++) { const t = ang * i / 24; arc.push(M.add(P.p, M.add(M.scl(a, rr * Math.cos(t)), M.scl(bb, rr * Math.sin(t))))); }
+    polyline(arc, COL.warm, 2.4, { top: true });
+  });
+  if (full) {
+    intRes = M.integrate(S, A, B, C, triRes);
+    if (!intRes.ok && intRes.why === "wraps") setWarn("This triangle goes round the surface, so it does not enclose a disc: Gauss–Bonnet in this form does not apply.");
+  }
+  if (transRes && transRes.shown) drawTransport();
+}
+
+let transT = 1, transTimer = 0;
+function drawTransport() {
+  if (!triRes || !triRes.ok) return;
+  if (!transRes || !transRes.res) transRes = { res: M.transport(S, triRes, 1.1), shown: true };
+  const sm = transRes.res.samples, n = sm.length;
+  if (!n) return;
+  const i = Math.max(0, Math.min(n - 1, Math.round(transT * (n - 1))));
+  const L = 0.22 * SIZE;
+  arrow(sm[0].p, sm[0].V, L, COL.ink, { opacity: 0.35 });
+  arrow(sm[i].p, sm[i].V, L, COL.warm);
+  // trail of the vector every few steps
+  const step = Math.max(1, Math.floor(n / 40));
+  for (let k = step; k < i; k += step) arrow(sm[k].p, sm[k].V, L * 0.55, COL.warm, { opacity: 0.35 });
+}
+
+function drawCircle() {
+  const P = pt(st.P);
+  dot3(P.p, COL.ink, 0.022 * SIZE).userData.handle = "P";
+  label("P", P.p);
+  const rays = 180;
+  circRes = M.geodesicCircle(S, P, st.rho, rays);
+  circRes.rays.forEach((g, j) => { if (j % 15 === 0) polyline(g.pts3, COL.ink, 2, { opacity: 0.55 }); });
+  if (!circRes.broken) polyline(circRes.rays.map(g => g.pts3[g.pts3.length - 1]), COL.warm, 3.4, { closed: true });
+  else setWarn("Some geodesics from P reach the edge of the surface before length ρ: make ρ smaller or move P.");
+}
+
+/* ---------------- readouts ---------------- */
+function setWarn(t) { const w = $("warn"); w.textContent = t; w.hidden = !t; }
+function bendWords(K, k1, k2) {
+  if (Math.abs(K) < 1e-6) return Math.abs(k1) + Math.abs(k2) < 1e-6 ? "flat: it does not bend at all" : "bent in one direction only, like a cylinder";
+  return K > 0 ? "curved the same way in every direction, like a ball" : "curved up in one direction and down in the other, like a saddle";
+}
+
+function updateReadout() {
+  const R = $("readout");
+  if (st.tool === "inspect") {
+    if (!st.P) { R.innerHTML = '<p class="says">Click the surface to choose a point P.</p>'; return; }
+    const P = pt(st.P), g = M.local(S, P.u, P.v);
+    let h = `<p class="says">At P the surface is ${bendWords(g.K, g.k1, g.k2)}.</p>`;
+    h += `<dl class="rows"><dt>Gaussian curvature K</dt><dd class="big">${fmt(g.K, 4)}</dd>`;
+    h += `<dt class="t2">mean curvature H</dt><dd class="t2">${fmt(g.H, 4)}</dd>`;
+    h += `<dt class="t2">principal curvatures k₁, k₂</dt><dd class="t2">${fmt(g.k1, 3)}, ${fmt(g.k2, 3)}</dd>`;
+    h += `<dt class="t2">check k₁·k₂</dt><dd class="t2">${fmt(g.k1 * g.k2, 4)}</dd>`;
+    h += `<dt class="t2">normal n</dt><dd class="t2">(${fmt(g.n[0], 2)}, ${fmt(g.n[1], 2)}, ${fmt(g.n[2], 2)})</dd>`;
+    if (S.K0 != null) h += `<dt class="t2">K of the surface</dt><dd class="t2">${fmt(S.K0, 4)} everywhere</dd>`;
+    h += `</dl>`;
+    h += `<p class="t2" style="color:var(--muted);font-size:.8rem;margin:.5rem 0 0">Lines through P: principal directions (k₁ solid, k₂ dashed). Grey square: tangent plane. Arrow: normal. The sign of H depends on which side the normal points to; K does not.</p>`;
+    h += `<div class="formula t3">${tex(String.raw`\mathrm{I}=\begin{pmatrix}E&F\\F&G\end{pmatrix}=\begin{pmatrix}${fmt(g.E)}&${fmt(g.F)}\\${fmt(g.F)}&${fmt(g.G)}\end{pmatrix},\quad \mathrm{II}=\begin{pmatrix}L&M\\M&N\end{pmatrix}=\begin{pmatrix}${fmt(g.L)}&${fmt(g.M)}\\${fmt(g.M)}&${fmt(g.N)}\end{pmatrix}`, true)}
+      ${tex(String.raw`K=\frac{LN-M^2}{EG-F^2}=\frac{${fmt(g.L * g.N - g.M * g.M, 4)}}{${fmt(g.det, 4)}}=${fmt(g.K, 4)}`, true)}
+      <span class="note">k₁ and k₂ are the eigenvalues of the shape operator I⁻¹·II.</span></div>`;
+    R.innerHTML = h;
+    setLegendMark(st.color === "H" ? g.H : g.K);
+    return;
+  }
+  setLegendMark(null);
+  if (st.tool === "triangle") {
+    const n = st.tri.filter(Boolean).length;
+    if (n < 3) { R.innerHTML = `<p class="says">Click the surface to place corner ${"ABC"[st.next]}.</p>`; return; }
+    if (!triRes || !triRes.ok) { R.innerHTML = '<p class="says">Move the corners to get a triangle.</p>' + clearBtn(); bindBtns(); return; }
+    const [a, b, c] = triRes.angles, sum = a + b + c, ex = sum - Math.PI;
+    const word = Math.abs(ex) * DEG < 0.05 ? "exactly 180°, as on a sheet of paper" : ex > 0 ? `more than 180°` : `less than 180°`;
+    let h = `<p class="says">The angles add up to <b>${fdeg(sum, 2)}</b>: ${word}.</p>`;
+    h += `<dl class="rows"><dt>α (at A)</dt><dd>${fdeg(a, 2)}</dd><dt>β (at B)</dt><dd>${fdeg(b, 2)}</dd><dt>γ (at C)</dt><dd>${fdeg(c, 2)}</dd>`;
+    h += `<dt>α + β + γ</dt><dd class="big">${fdeg(sum, 2)}</dd>`;
+    h += `<dt class="t2">${ex >= 0 ? "excess" : "defect"} ${ex >= 0 ? "α+β+γ−180°" : "180°−(α+β+γ)"}</dt><dd class="t2">${fdeg(Math.abs(ex), 3)}</dd>`;
+    if (intRes && intRes.ok) {
+      h += `<dt class="t2">∬ K dA over the triangle</dt><dd class="t2">${fdeg(intRes.intK, 3)}</dd>`;
+      h += `<dt class="t2">area</dt><dd class="t2">${fmt(intRes.area, 4)}</dd>`;
+    } else if (!intRes) h += `<dt class="t2">∬ K dA</dt><dd class="t2">…</dd>`;
+    h += `<dt class="t2">sides AB, BC, CA</dt><dd class="t2">${triRes.sides.map(x => fmt(x, 3)).join(", ")}</dd></dl>`;
+    if (intRes && intRes.ok) {
+      const diff = Math.abs(ex - intRes.intK) * DEG;
+      h += `<p class="t2" style="margin:.5rem 0 0">Gauss–Bonnet: α+β+γ−180° = ∬K dA <span class="ok">${diff < 0.05 ? "✓" : ""}</span> <span style="color:var(--muted)">(difference ${fmt(diff, 3)}°, from the numerical integration)</span></p>`;
+      let f = String.raw`\alpha+\beta+\gamma-\pi=\iint_T K\,dA:\quad ${fmt(ex, 4)}\approx${fmt(intRes.intK, 4)}`;
+      h += `<div class="formula t3">${tex(f, true)}`;
+      if (S.K0 != null && Math.abs(S.K0) > 1e-9) {
+        h += tex(String.raw`K\cdot\text{area}=${fmt(S.K0, 4)}\times${fmt(intRes.area, 4)}=${fmt(S.K0 * intRes.area, 4)}`, true);
+        if (S.K0 < 0) h += `<span class="note">With K = −1/k², the area is k² times the defect: the area formula of the Lobachevsky plane.</span>`;
+      }
+      h += `</div>`;
+    }
+    h += `<div class="btns"><button class="btn primary" type="button" id="btnTrans">Carry a vector around</button>${clearBtn(true)}</div>`;
+    h += `<div id="transBox"></div>`;
+    R.innerHTML = h; bindBtns(); updateTransBox();
+    return;
+  }
+  if (st.tool === "circle") {
+    if (!st.P) { R.innerHTML = '<p class="says">Click the surface to choose the centre P.</p>'; return; }
+    const sl = sliderHTML({ id: "rho", label: "radius ρ", min: 0.05, max: Math.max(0.5, +(1.4 * SIZE / 2).toFixed(1)), step: 0.01, value: st.rho });
+    let h = `<div class="sliders" style="margin-top:0">${sl}</div>`;
+    if (circRes && !circRes.broken) {
+      const C = circRes.circumference, flat = TAU * st.rho, r = C / flat;
+      const word = Math.abs(r - 1) < 5e-4 ? "the same as on a plane" : r < 1 ? `${fmt((1 - r) * 100, 1)}% shorter than on a plane` : `${fmt((r - 1) * 100, 1)}% longer than on a plane`;
+      h += `<p class="says" style="margin-top:.6rem">The circle is ${word}.</p>`;
+      h += `<dl class="rows t2"><dt>circumference C</dt><dd class="big">${fmt(C, 4)}</dd><dt>flat circle 2πρ</dt><dd>${fmt(flat, 4)}</dd><dt>C / 2πρ</dt><dd>${fmt(r, 4)}</dd>`;
+      if (S.K0 != null) h += `<dt>formula for K = ${fmt(S.K0, 3)}</dt><dd>${fmt(M.circleTheory(S.K0, st.rho), 4)}</dd>`;
+      const P = pt(st.P), Kp = M.local(S, P.u, P.v).K, est = 3 / Math.PI * (flat - C) / Math.pow(st.rho, 3);
+      h += `<dt>K estimated from C</dt><dd>${fmt(est, 3)}</dd><dt>K at P</dt><dd>${fmt(Kp, 3)}</dd></dl>`;
+      h += `<p class="t2" style="color:var(--muted);font-size:.8rem;margin:.4rem 0 0">The estimate 3(2πρ − C)/(πρ³) tends to K(P) as ρ gets small.</p>`;
+      if (S.K0 != null) {
+        const f = S.K0 > 1e-9 ? String.raw`C=\frac{2\pi}{\sqrt K}\sin(\sqrt K\rho)` : S.K0 < -1e-9 ? String.raw`C=2\pi k\sinh\frac{\rho}{k},\quad k=\frac{1}{\sqrt{-K}}=${fmt(1 / Math.sqrt(-S.K0), 3)}` : String.raw`C = 2\pi\rho`;
+        h += `<div class="formula t3">${tex(f, true)}</div>`;
+      }
+    }
+    R.innerHTML = h;
+    const inp = R.querySelector("input");
+    inp.addEventListener("input", () => { st.rho = +inp.value; R.querySelector("output").textContent = fmt(st.rho, 2); schedule(false); });
+    inp.addEventListener("change", () => schedule(true));
+  }
+}
+function clearBtn(inline) { return `<button class="btn" type="button" id="btnClear">Start again</button>`; }
+function bindBtns() {
+  const c = $("btnClear"); if (c) c.onclick = () => { st.tri = [null, null, null]; st.next = 0; transRes = null; compute(true); };
+  const t = $("btnTrans"); if (t) t.onclick = () => playTransport();
+}
+function playTransport() {
+  transRes = { res: null, shown: true }; transT = 0;
+  cancelAnimationFrame(transTimer);
+  const t0 = performance.now(), dur = 4500;
+  const step = now => {
+    if (!triRes || !triRes.ok || st.tool !== "triangle") return;
+    transT = Math.max(0, Math.min(1, (now - t0) / dur));
+    redrawTransportOnly();
+    if (transT < 1) transTimer = requestAnimationFrame(step); else updateTransBox();
+  };
+  transTimer = requestAnimationFrame(step);
+}
+function redrawTransportOnly() {
+  // remove arrows only, then draw the transport again
+  overlay.children.filter(o => o.type === "ArrowHelper" || o.isArrowHelper).forEach(o => { overlay.remove(o); });
+  drawTransport();
+}
+function updateTransBox() {
+  const box = $("transBox"); if (!box) return;
+  if (!transRes || !transRes.res || transT < 1) { box.innerHTML = ""; return; }
+  const turn = transRes.res.turn;
+  let h = `<p class="says" style="margin-top:.6rem">Back at A, the arrow has turned by <b>${fdeg(Math.abs(turn), 2)}</b>.</p>`;
+  if (intRes && intRes.ok) h += `<p class="t2" style="margin:0">That is |∬K dA| = ${fdeg(Math.abs(intRes.intK), 2)}, the ${intRes.intK >= 0 ? "excess" : "defect"} of the triangle.</p>`;
+  h += `<div class="sliders"><div class="slider"><label for="transT">position</label><input id="transT" type="range" min="0" max="1" step="0.001" value="1"><output></output></div></div>`;
+  box.innerHTML = h;
+  const s = $("transT"); s.oninput = () => { transT = +s.value; redrawTransportOnly(); };
+}
+
+/* ---------------- legend ---------------- */
+function updateLegend() {
+  const bar = $("legbar");
+  if (st.color === "none") { $("legend").hidden = true; return; }
+  $("legend").hidden = false;
+  const stops = [];
+  for (let i = 0; i <= 20; i++) { const x = -cRange + 2 * cRange * i / 20, c = cmap(x, cRange); stops.push(`rgb(${c.map(v => Math.round(255 * new THREE.Color(v, 0, 0).convertLinearToSRGB().r)).join(",")}) ${i * 5}%`); }
+  bar.style.background = `linear-gradient(90deg, ${stops.join(",")})`;
+  const sym = st.color === "H" ? "H" : "K";
+  $("legmin").textContent = `${sym} ≤ ${fmt(-cRange, 2)}`; $("legmax").textContent = `${sym} ≥ ${fmt(cRange, 2)}`;
+}
+function setLegendMark(x) {
+  const m = $("legmark");
+  if (x == null || st.color === "none") { m.hidden = true; return; }
+  m.hidden = false; m.style.left = `calc(${(Math.max(-1, Math.min(1, x / cRange)) + 1) * 50}% - 1px)`;
+}
+
+/* ---------------- panel: surfaces, sliders, formula ---------------- */
+function sliderHTML(q, val) {
+  const v = val != null ? val : q.value;
+  return `<div class="slider"><label for="sl-${q.id}">${q.label}</label><input id="sl-${q.id}" data-p="${q.id}" type="range" min="${q.min}" max="${q.max}" step="${q.step}" value="${v}"><output>${fmt(+v, 2)}</output></div>`;
+}
+function buildSurfaceChips() {
+  const box = $("surfaces"); let h = '<span class="sub">Constant curvature</span>';
+  let grp = "const";
+  Object.entries(M.SURFACES).forEach(([id, d]) => {
+    if (d.group !== grp) { h += '<span class="sub">Curvature changes from point to point</span>'; grp = d.group; }
+    h += `<button type="button" class="chip" data-s="${id}">${d.name}</button>`;
+  });
+  box.innerHTML = h;
+  box.querySelectorAll("[data-s]").forEach(b => b.onclick = () => setSurface(b.dataset.s));
+}
+function buildParams() {
+  const d = M.SURFACES[st.surf];
+  $("params").innerHTML = d.params.map(q => sliderHTML(q, st.values[q.id])).join("");
+  $("params").querySelectorAll("input").forEach(inp => {
+    inp.addEventListener("input", () => {
+      st.values[inp.dataset.p] = +inp.value; inp.nextElementSibling.textContent = fmt(+inp.value, 2);
+      rebuild(false);
+    });
+    inp.addEventListener("change", () => rebuild(true));
+  });
+}
+function updateFormula() {
+  let h = `<div>${tex(S.tex)}</div>`;
+  if (S.K0 != null) {
+    const k = S.K0;
+    h += `<div class="t1only">${Math.abs(k) < 1e-9 ? "K = 0 everywhere: flat." : k > 0 ? "The same positive curvature at every point." : "The same negative curvature at every point."}</div>`;
+    h += `<div class="t2">${tex(S.Ktex)}${S.id === "minding" ? "" : tex(String.raw`\;=${fmt(k, 4)}`)}${S.id === "minding" ? tex(String.raw`\;=${fmt(k, 3)}`) : ""}${k < -1e-9 ? tex(String.raw`,\quad k=\tfrac{1}{\sqrt{-K}}=${fmt(1 / Math.sqrt(-k), 3)}`) : ""}</div>`;
+  } else {
+    h += `<div class="t1only">The curvature changes from point to point: look at the colours.</div>`;
+    h += `<div class="t3">${tex(S.Ktex)}</div>`;
+  }
+  $("formula").innerHTML = h;
+}
+
+/* ---------------- updates ---------------- */
+let rafPending = false, wantFull = false;
+function schedule(full) {
+  wantFull = wantFull || full;
+  if (rafPending) return; rafPending = true;
+  requestAnimationFrame(() => {
+    rafPending = false; const f = wantFull; wantFull = false;
+    compute(f);
+    clearTimeout(fullTimer);
+    if (!f) fullTimer = setTimeout(() => compute(true), 220);
+  });
+}
+function rebuild(full) {
+  S = M.makeSurface(st.surf, st.values);
+  if (transRes) transRes.res = null;
+  buildSurface(); updateFormula(); schedule(full);
+}
+function stopTransport() { cancelAnimationFrame(transTimer); transT = 1; }
+function setSurface(id, keep) {
+  stopTransport();
+  st.surf = id;
+  if (!keep) {
+    st.values = {};
+    const d = DEFAULTS[id]; st.P = d.P.slice(); st.tri = d.tri.map(x => x.slice()); st.next = 0; st.rho = d.rho;
+  }
+  transRes = null;
+  document.querySelectorAll("#surfaces [data-s]").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === id));
+  M.SURFACES[id].params.forEach(q => { if (st.values[q.id] == null) st.values[q.id] = q.value; });
+  buildParams();
+  S = M.makeSurface(st.surf, st.values);
+  buildSurface(); updateFormula(); fitCamera("persp"); compute(true);
+}
+function setTool(t) {
+  stopTransport();
+  st.tool = t; transRes = null;
+  document.querySelectorAll("#tools [data-tool]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tool === t));
+  if ((t === "inspect" || t === "circle") && !st.P) st.P = DEFAULTS[st.surf].P.slice();
+  compute(true);
+}
+function setColour(c) {
+  st.color = c;
+  document.querySelectorAll("#cmap [data-c]").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === c));
+  buildSurface(); compute(true);
+}
+function setTrack(n) {
+  st.track = n; document.body.dataset.track = n;
+  try { localStorage.setItem("lab-track", n); } catch (e) {}
+  document.querySelectorAll(".trackset [data-track]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.track === n));
+  if (n === 1 && st.color === "H") setColour("K");
+  compute(true);
+}
+function updateHint() {
+  const t = { inspect: "Click or drag on the surface to move P. Drag the background to turn the surface; scroll to zoom.",
+    triangle: "Click to place the corners, then drag them. The sides are geodesics: the straightest paths on the surface.",
+    circle: "Click to move the centre P; change the radius ρ in the panel. Grey: geodesics from P. Orange: the geodesic circle." };
+  $("hint").textContent = t[st.tool];
+}
+
+/* ---------------- mouse ---------------- */
+let downAt = null;
+const cv = renderer.domElement;
+function handles() { return overlay.children.filter(o => o.userData && o.userData.handle != null); }
+cv.addEventListener("pointerdown", ev => {
+  downAt = [ev.clientX, ev.clientY];
+  const h = pick(ev, handles());
+  if (h) {
+    dragging = h.object.userData.handle; controls.enabled = false; cv.setPointerCapture(ev.pointerId); cv.classList.add("drag");
+  }
+});
+cv.addEventListener("pointermove", ev => {
+  if (dragging == null) {
+    cv.classList.toggle("pick", !!pick(ev, handles()));
+    return;
+  }
+  const hit = pick(ev, [surfMesh]); if (!hit) return;
+  const q = hitToPoint(hit);
+  if (dragging === "P") st.P = q; else { st.tri[dragging] = q; if (transRes) transRes.res = null; }
+  schedule(false);
+});
+cv.addEventListener("pointerup", ev => {
+  if (dragging != null) {
+    dragging = null; controls.enabled = true; cv.classList.remove("drag"); schedule(true); return;
+  }
+  if (!downAt || Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 5) return;
+  const hit = pick(ev, [surfMesh]); if (!hit) return;
+  const q = hitToPoint(hit);
+  if (st.tool === "triangle") { st.tri[st.next] = q; st.next = (st.next + 1) % 3; transRes = null; }
+  else st.P = q;
+  schedule(true);
+});
+
+/* ---------------- experiments ---------------- */
+const R0 = 1.5;
+const EXPS = [
+  { t: "Three right angles", d: "On a sphere: the north pole and two points of the equator a quarter-turn apart.", tr: 1,
+    go() { st.values = { R: R0 }; setSurface("sphere", true); st.tri = [[0.1, 1], [0, 0.5], [0.25, 0.5]]; setTool("triangle"); fitCamera("high"); } },
+  { t: "Angle sum below 180°", d: "A triangle on the pseudosphere, the surface of constant negative curvature.", tr: 1,
+    go() { st.values = { a: 1.2 }; setSurface("pseudosphere"); setTool("triangle"); } },
+  { t: "Is the rule the same everywhere?", d: "On a hill: a triangle round the top. Then drag it down onto the slope and compare the angle sum with ∬K dA.", tr: 2,
+    go() { st.values = { h: 1.2, w: 1 }; setSurface("hill"); st.color = "K"; setColour("K"); setTool("triangle"); } },
+  { t: "Carry a vector around", d: "Keep an arrow parallel while walking round the sphere’s right-angled triangle.", tr: 2,
+    go() { EXPS[0].go(); setTimeout(playTransport, 400); } },
+  { t: "Circles that are too short or too long", d: "Compare a geodesic circle on the sphere with one on the pseudosphere.", tr: 2,
+    go() { st.values = { a: 1.2 }; setSurface("pseudosphere"); st.P = [0.05, 0.35]; st.rho = 0.9; setTool("circle"); } },
+  { t: "Same curvature, different shapes", d: "Minding’s surfaces: move c and watch the shape change while every number stays the same.", tr: 3,
+    go() { st.values = { K: -0.5, c: 1 }; setSurface("minding", true); st.P = [0.05, 0.5]; st.tri = DEFAULTS.minding.tri.map(x => x.slice()); setTool("triangle"); } },
+  { t: "Bend a sheet", d: "The cylinder is a rolled-up plane: its triangles still add up to 180°.", tr: 1,
+    go() { st.values = { R: 1 }; setSurface("cylinder"); setTool("triangle"); } }
+];
+function buildExps() {
+  $("exps").innerHTML = EXPS.map((e, i) => `<li><button type="button" data-e="${i}"><span class="tr">from level ${e.tr}</span><b>${e.t}</b><span>${e.d}</span></button></li>`).join("");
+  $("exps").querySelectorAll("button").forEach(b => b.onclick = () => { EXPS[+b.dataset.e].go(); view.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+}
+
+/* ---------------- resize and render loop ---------------- */
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  lineMats.forEach(m => m.resolution.set(w, h));
+}
+new ResizeObserver(resize).observe(view);
+renderer.setAnimationLoop(() => {
+  controls.update();
+  renderer.render(scene, camera);
+  placeLabels();
+});
+
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  readColours(); scene.background = new THREE.Color(COL.scene); buildSurface(); compute(true);
+});
+
+/* ---------------- start ---------------- */
+scene.background = new THREE.Color(COL.scene);
+document.querySelectorAll(".trackset [data-track]").forEach(b => b.onclick = () => setTrack(+b.dataset.track));
+document.querySelectorAll("#tools [data-tool]").forEach(b => b.onclick = () => setTool(b.dataset.tool));
+document.querySelectorAll("#cmap [data-c]").forEach(b => b.onclick = () => setColour(b.dataset.c));
+document.querySelectorAll("[data-cam]").forEach(b => b.onclick = () => fitCamera(b.dataset.cam));
+$("lyGrid").onchange = e => { st.grid = e.target.checked; if (gridLines) gridLines.visible = st.grid; };
+$("lyAxes").onchange = e => { st.axes = e.target.checked; if (axes) axes.visible = st.axes; };
+document.body.dataset.track = st.track;
+document.querySelectorAll(".trackset [data-track]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.track === st.track));
+document.querySelectorAll("#cmap [data-c]").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === st.color));
+document.querySelectorAll("#tools [data-tool]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tool === st.tool));
+buildSurfaceChips(); buildExps();
+resize();
+setSurface(st.surf);
+if (window.renderMathInElement) window.renderMathInElement($("theory"), { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }] });
+
+// for checking from the console
+window.__lab = { st, M, get S() { return S; }, get tri() { return triRes; }, get int() { return intRes; }, get circ() { return circRes; }, compute, setSurface, setTool, setTrack, fitCamera, EXPS, render: () => renderer.render(scene, camera) };

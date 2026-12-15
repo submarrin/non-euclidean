@@ -34,6 +34,17 @@ automatically. If a figure uses TikZ the converter does not support, the build w
 hand-drawn SVG in `src/page.html` (`FIGS`), guarded by a hash in `tools/figures.lock.json`; without a
 fallback the page shows a short "being drawn" note. Prefer extending the converter over hand drawings.
 
+## Laboratory (`labs.html`, `labs/`)
+- A separate, hand-written page (not generated; commit it directly). Linked from the end of the tab rail in `src/page.html`.
+- The thesis-only and supervisor-approval rules apply to the chapter text only. The Sandbox and the Laboratory
+  may contain any material, animations and 3D models (author, 2026-12-15): the site is also for the author to
+  understand the mathematics. Writing rules (`STYLE.md` in the thesis repo, British English) still apply.
+- Lab 1 Curvature: `labs/curv-math.js` (mathematics, no drawing: surfaces, curvature, geodesics by RK4,
+  shooting, Gauss–Bonnet integral, parallel transport, geodesic circles) and `labs/curvature.js` (three.js
+  scene, panel, experiments). Three.js 0.160 and KaTeX from CDNs. Levels 1–3 (`data-track`) show more detail.
+- Planned labs (rail shows them as "soon"): 2 Four models, 3 Parallels, 4 Triangles, 5 Isometries,
+  6 Tessellations, 7 Parallel postulate, 8 Conics (Cayley–Klein absolute, real and imaginary conics).
+
 ## Content rules (from the author)
 - Use only material from the thesis files. Citations exactly as in the thesis (biblatex alphabetic labels).
 - Citations show as a small raised "c"; the popup gives the citation. Citations that follow each other (only a

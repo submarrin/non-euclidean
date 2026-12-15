@@ -17,6 +17,8 @@
 - [ ] 3. Timeline (portraits already added beside the sections)
 - [x] 4. Hyperbolic drawing sandbox (Sandbox tab: disk + half-plane, points, lines, segments, circles, distance, angle, triangle angle sum, 3 guided tasks)
 - [x] Sandbox: Klein disk → hemisphere → Poincaré disk and half-plane in 3D (`projections.js`, Greenberg pp. 236–238; card beside §2.4.4)
+- [x] Laboratory page `labs.html`, Lab 1 Curvature (surfaces, geodesic triangles, Gauss–Bonnet, parallel transport, geodesic circles)
+- [ ] Labs 2–8 (see CLAUDE.md, Laboratory)
 - [ ] Sandbox ideas: perpendicular and midpoint tools, Klein model view, Italian/Russian labels
 
 ## Future work
