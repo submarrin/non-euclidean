@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratory · Curvature and surfaces</title>
+<meta name="description" content="Interactive experiments in non-Euclidean geometry: curvature, geodesic triangles, the Gauss–Bonnet theorem, parallel transport and geodesic circles on the sphere, the pseudosphere and other surfaces.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+/* Same palette and type as the main page (src/page.html). */
+:root{
+  --paper:#F4F5F1; --sheet:#FBFBF8; --ink:#1C232E; --muted:#5A6371; --rule:#D8DBD2;
+  --accent:#2C5A60; --accent-soft:#E2EBE9; --warm:#A85F2A; --warm-soft:#F3E6D9;
+  --scene:#ECEEE8; --surf0:#E2E5DE;
+  --f-display:"Cormorant Garamond","EB Garamond",Garamond,"Times New Roman",serif;
+  --f-body:"Literata",Georgia,"Times New Roman",serif;
+  --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --measure:66ch;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#12161B; --sheet:#171C22; --ink:#E1E5DF; --muted:#9AA3AE; --rule:#2B323B;
+    --accent:#86BDBD; --accent-soft:#1E2B2E; --warm:#E0A86E; --warm-soft:#2E2418;
+    --scene:#14191E; --surf0:#3A434B;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.6}
+a{color:var(--accent)}
+button,select,input{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+/* header and lab rail */
+.masthead{padding:1.1rem 16px .6rem;max-width:96rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;align-items:flex-end;justify-content:space-between}
+.masthead .back{font-family:var(--f-ui);font-size:.8rem;text-decoration:none;color:var(--muted)}
+.masthead .back:hover{color:var(--accent)}
+.masthead h1{font-family:var(--f-display);font-weight:600;font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.1;margin:.2rem 0 0}
+.masthead p{margin:.15rem 0 0;font-family:var(--f-ui);font-size:.82rem;color:var(--muted)}
+.trackset{font-family:var(--f-ui);font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--sheet)}
+.seg button{border:0;background:none;color:var(--muted);padding:.32rem .7rem;cursor:pointer;font-size:.8rem;font-family:var(--f-ui)}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--ink);font-weight:600}
+.tabs{border-bottom:1px solid var(--rule);background:var(--paper);position:sticky;top:0;z-index:10}
+.tabs-inner{max-width:96rem;margin:0 auto;display:flex;gap:.1rem;overflow-x:auto;padding:0 16px;scrollbar-width:thin}
+.tab{flex:0 0 auto;font-family:var(--f-ui);font-size:.85rem;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;padding:.65rem .55rem .55rem;white-space:nowrap;display:flex;gap:.4rem;align-items:baseline}
+.tab .num{font-weight:600;color:var(--ink);opacity:.55}
+.tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab[aria-current="page"] .num{color:var(--accent);opacity:1}
+.tab.soon{opacity:.55;cursor:default}
+.tab.soon::after{content:"soon";font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--rule);border-radius:3px;padding:0 .25rem;margin-left:.1rem}
+
+/* lab layout: 3D view on the left, controls on the right */
+.lab{max-width:96rem;margin:0 auto;padding:1rem 16px 1rem;display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+@media (min-width:980px){ .lab{grid-template-columns:minmax(0,1fr) 25rem;align-items:start} }
+.stage{position:relative;min-width:0}
+@media (min-width:980px){ .stage{position:sticky;top:3.2rem} }
+.view{position:relative;height:min(72vh,46rem);min-height:22rem;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--scene);touch-action:none}
+@media (max-width:979px){ .view{height:62vh} }
+.view canvas{display:block;width:100%;height:100%;cursor:grab}
+.view canvas.pick{cursor:crosshair}
+.view canvas.drag{cursor:grabbing}
+.viewbar{position:absolute;top:.6rem;left:.6rem;display:flex;gap:.4rem;flex-wrap:wrap;z-index:2}
+.viewbar .seg{box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.hint{position:absolute;left:.7rem;bottom:.6rem;right:.7rem;font-family:var(--f-ui);font-size:.78rem;color:var(--muted);pointer-events:none;text-shadow:0 0 6px var(--scene)}
+.lbl{position:absolute;transform:translate(-50%,-130%);font-family:var(--f-body);font-style:italic;font-weight:600;font-size:1rem;color:var(--ink);pointer-events:none;text-shadow:0 0 4px var(--scene),0 0 8px var(--scene);z-index:1}
+.warn{position:absolute;top:3.2rem;left:.7rem;right:.7rem;font-family:var(--f-ui);font-size:.8rem;background:var(--warm-soft);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:.45rem .6rem;z-index:2}
+
+.panel{font-family:var(--f-ui);font-size:.86rem;line-height:1.45;display:grid;gap:.9rem;min-width:0}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:.8rem .9rem}
+.card h3{font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0 0 .55rem;font-weight:600;display:flex;justify-content:space-between;gap:.5rem}
+.card h3 small{letter-spacing:0;text-transform:none;font-weight:400}
+.intro{font-family:var(--f-body);font-size:.98rem;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.chips .sub{flex-basis:100%;font-size:.72rem;color:var(--muted);margin:.25rem 0 0}
+.chip{border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:999px;padding:.28rem .7rem;cursor:pointer;font-size:.82rem}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--sheet)}
+.formula{margin:.6rem 0 0;padding:.5rem .6rem;background:var(--paper);border-radius:6px;overflow-x:auto;font-size:.95rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.3rem;min-width:0}
+.formula .katex-display{overflow-x:auto;overflow-y:hidden;margin:.3rem 0;padding:.1rem 0}
+.panel>*,.card>*{min-width:0}
+.formula .note{font-size:.8rem;color:var(--muted)}
+.sliders{display:grid;gap:.45rem;margin-top:.6rem}
+.slider{display:grid;grid-template-columns:8.5rem minmax(0,1fr) 3.2rem;gap:.5rem;align-items:center}
+.slider label{color:var(--muted);font-size:.8rem}
+.slider input{width:100%;accent-color:var(--accent)}
+.slider output{font-variant-numeric:tabular-nums;text-align:right}
+.legend{margin-top:.6rem}
+.legend .bar{height:.55rem;border-radius:3px;position:relative}
+.legend .ticks{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:.2rem}
+.legend .mark{position:absolute;top:-.25rem;width:2px;height:1.05rem;background:var(--ink)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:.25rem .6rem;margin-top:.55rem}
+.checks label{display:flex;gap:.4rem;align-items:center;cursor:pointer}
+.checks input{accent-color:var(--accent)}
+.rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.25rem .8rem;font-variant-numeric:tabular-nums;margin:.2rem 0 0}
+.rows dt{color:var(--muted)}
+.rows dd{margin:0;text-align:right}
+.big{font-size:1.05rem;font-weight:600}
+.says{font-family:var(--f-body);font-size:.95rem;margin:.1rem 0 .5rem}
+.ok{color:var(--accent);font-weight:600}
+.btns{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem}
+.btn{border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:6px;padding:.3rem .7rem;cursor:pointer;font-size:.82rem}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--sheet)}
+.exps{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+.exps button{width:100%;text-align:left;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:6px;padding:.45rem .6rem;cursor:pointer;display:grid;gap:.1rem}
+.exps button:hover{border-color:var(--accent)}
+.exps b{font-weight:600}
+.exps span{color:var(--muted);font-size:.8rem}
+.exps .tr{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.katex{font-size:1.02em}
+
+/* tracks: 1 = look, 2 = measure, 3 = formulas */
+body[data-track="1"] .t2, body[data-track="1"] .t3, body[data-track="2"] .t3{display:none!important}
+body:not([data-track="1"]) .t1only{display:none!important}
+
+/* theory below the lab */
+.theory{max-width:96rem;margin:0 auto;padding:.5rem 16px 4rem}
+.theory .book{max-width:var(--measure)}
+.theory h2{font-family:var(--f-display);font-weight:600;font-size:1.7rem;margin:1.2rem 0 .6rem}
+.theory details{border-top:1px solid var(--rule);padding:.55rem 0}
+.theory details:last-of-type{border-bottom:1px solid var(--rule)}
+.theory summary{cursor:pointer;font-family:var(--f-display);font-weight:600;font-size:1.25rem}
+.theory details p{margin:.6rem 0}
+.theory .katex-display{overflow-x:auto;overflow-y:hidden;padding:.1rem 0}
+.theory .eyebrow{font-family:var(--f-ui);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:1.2rem 0 0}
+footer{max-width:96rem;margin:0 auto;padding:0 16px 2rem;font-family:var(--f-ui);font-size:.75rem;color:var(--muted)}
+</style>
+</head>
+<body data-track="2">
+<header class="masthead">
+  <div>
+    <a class="back" href="./">← Non-Euclidean Geometry in the Italian Liceo</a>
+    <h1>Laboratory</h1>
+    <p>Experiments to turn, drag and measure. Every number is computed live from the surface.</p>
+  </div>
+  <div class="trackset">
+    <span>Level</span>
+    <div class="seg" role="group" aria-label="Level of detail">
+      <button type="button" data-track="1" title="Pictures and angle sums">1 · Look</button>
+      <button type="button" data-track="2" title="Add the measurements">2 · Measure</button>
+      <button type="button" data-track="3" title="Add the formulas">3 · Formulas</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Labs"><div class="tabs-inner">
+  <a class="tab" aria-current="page" href="labs.html"><span class="num">1</span><span>Curvature</span></a>
+  <span class="tab soon"><span class="num">2</span><span>Four models</span></span>
+  <span class="tab soon"><span class="num">3</span><span>Parallels</span></span>
+  <span class="tab soon"><span class="num">4</span><span>Triangles</span></span>
+  <span class="tab soon"><span class="num">5</span><span>Isometries</span></span>
+  <span class="tab soon"><span class="num">6</span><span>Tessellations</span></span>
+  <span class="tab soon"><span class="num">7</span><span>Parallel postulate</span></span>
+  <span class="tab soon"><span class="num">8</span><span>Conics</span></span>
+</div></nav>
+
+<main class="lab" id="lab1">
+  <div class="stage">
+    <div class="view" id="view">
+      <div class="viewbar">
+        <div class="seg" role="group" aria-label="Camera">
+          <button type="button" data-cam="persp">Perspective</button>
+          <button type="button" data-cam="top">Top</button>
+          <button type="button" data-cam="side">Side</button>
+          <button type="button" data-cam="focus">Focus</button>
+        </div>
+      </div>
+      <div class="warn" id="warn" hidden></div>
+      <div id="labels"></div>
+      <p class="hint" id="hint"></p>
+    </div>
+  </div>
+
+  <aside class="panel" aria-label="Controls">
+    <div class="card">
+      <p class="intro">Curvature says how a surface bends. On a curved surface the shortest paths, the triangles and the circles behave differently from those on a sheet of paper. Choose a surface and measure.</p>
+    </div>
+
+    <div class="card">
+      <h3>Surface</h3>
+      <div class="chips" id="surfaces"></div>
+      <div class="sliders" id="params"></div>
+      <div class="formula" id="formula"></div>
+    </div>
+
+    <div class="card">
+      <h3>Colour by</h3>
+      <div class="seg" role="group" aria-label="Colour map" id="cmap">
+        <button type="button" data-c="K">Gaussian curvature K</button>
+        <button type="button" data-c="H" class="t2">Mean curvature H</button>
+        <button type="button" data-c="none">None</button>
+      </div>
+      <div class="legend" id="legend">
+        <div class="bar" id="legbar"><span class="mark" id="legmark" hidden></span></div>
+        <div class="ticks"><span id="legmin"></span><span id="legmid">0</span><span id="legmax"></span></div>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="lyGrid" checked> Coordinate lines</label>
+        <label><input type="checkbox" id="lyAxes"> Axes</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Tool</h3>
+      <div class="seg" role="group" aria-label="Tool" id="tools">
+        <button type="button" data-tool="inspect">Point</button>
+        <button type="button" data-tool="triangle">Triangle</button>
+        <button type="button" data-tool="circle">Circle</button>
+      </div>
+      <div id="readout" style="margin-top:.7rem"></div>
+    </div>
+
+    <div class="card">
+      <h3>Experiments <small>click to set up</small></h3>
+      <ul class="exps" id="exps"></ul>
+    </div>
+  </aside>
+</main>
+
+<section class="theory" id="theory">
+  <div class="book">
+    <h2>The ideas behind the experiments</h2>
+
+    <details open>
+      <summary>Gaussian curvature</summary>
+      <p>At a point $P$ of a surface, cut the surface with planes that contain the normal at $P$. Each cut is a curve, and each curve has a curvature at $P$. The largest and the smallest of these curvatures are the <em>principal curvatures</em> $k_1$ and $k_2$, and the directions in which they occur are the <em>principal directions</em>; they are always perpendicular. Gauss's curvature is their product,
+      $$K = k_1 k_2 .$$</p>
+      <p>On a ball both cuts bend the same way, so $K>0$. On a saddle one cut bends up and the other down, so $K<0$. On a cylinder one of the cuts is a straight line, so $K = 0$. The colour map paints these three cases in three colours: warm for $K>0$, grey for $K = 0$, blue-green for $K<0$.</p>
+      <p>In coordinates, with the first fundamental form $E,F,G$ and the second fundamental form $L,M,N$,
+      $$K = \frac{LN-M^2}{EG-F^2}, \qquad H = \frac{k_1+k_2}{2} = \frac{EN-2FM+GL}{2(EG-F^2)} .$$
+      For a graph $z=f(x,y)$ this becomes $K = \dfrac{f_{xx}f_{yy}-f_{xy}^2}{(1+f_x^2+f_y^2)^2}$, and for a surface of revolution whose profile $(r(s),z(s))$ is parametrised by arc length it becomes $K = -r''(s)/r(s)$.</p>
+    </details>
+
+    <details>
+      <summary>Gauss's Theorema Egregium: curvature can be measured from inside</summary>
+      <p>The mean curvature $H$ depends on how the surface sits in space: roll a sheet of paper into a cylinder and $H$ changes from $0$ to $1/(2R)$. Gauss proved in 1827 that $K$ does not change when the surface is bent without stretching, because $K$ can be computed from lengths measured on the surface alone. This is why the plane and the cylinder have the same triangles (try the experiment “Bend a sheet”), and why a flat map of the Earth must distort distances.</p>
+      <p>The Circle tool shows one way to measure $K$ from inside. Walk a distance $\rho$ from $P$ along geodesics in every direction; the end points form the geodesic circle of radius $\rho$. Its circumference $C(\rho)$ is shorter than $2\pi\rho$ where $K>0$ and longer where $K<0$, and
+      $$K(P) = \lim_{\rho\to 0} \frac{3}{\pi}\,\frac{2\pi\rho - C(\rho)}{\rho^3} .$$</p>
+    </details>
+
+    <details>
+      <summary>Surfaces of constant curvature</summary>
+      <p>The sphere of radius $R$ has $K = 1/R^2$ at every point, the plane and the cylinder have $K = 0$. The pseudosphere, obtained by rotating a tractrix about its asymptote, has $K = -1/a^2$ at every point, where $a$ is the radius of its rim. Dini's surface is a twisted pseudosphere with $K = -1/(a^2+b^2)$.</p>
+      <p>Constant curvature does not fix the shape. Minding found every surface of revolution with constant curvature: with the profile parametrised by arc length the condition $r'' = -Kr$ gives $r = c\cos(\sqrt{K}s)$ for $K>0$ and, among others, $r = c\cosh(\sqrt{-K}s)$ for $K<0$. Change $c$ in “Minding’s surfaces” and the shape changes while $K$, and with it every triangle and every circle, stays the same.</p>
+      <p>None of these surfaces with $K<0$ is the whole Lobachevsky plane: each ends at a sharp rim or runs into a point. Hilbert proved in 1901 that no complete surface in ordinary space has constant negative curvature. This is why the whole hyperbolic plane is studied through models such as the Poincaré disk.</p>
+    </details>
+
+    <details>
+      <summary>Gauss–Bonnet: the angle sum of a geodesic triangle</summary>
+      <p>A geodesic is a curve on the surface that goes straight ahead, with no turning to the left or right; short pieces of geodesics are the shortest paths. For a triangle whose sides are geodesics, with angles $\alpha,\beta,\gamma$,
+      $$\alpha + \beta + \gamma - \pi = \iint_T K \, dA .$$
+      The Triangle tool computes both sides separately: the angles from the directions of the sides at the corners, the integral by adding up $K$ over small pieces of the triangle. When $K$ is constant the right-hand side is $K$ times the area, so on a sphere the angle sum is more than $180^\circ$ and the area is $R^2$ times the <em>excess</em>; on the pseudosphere the angle sum is less than $180^\circ$ and the area is $a^2$ times the <em>defect</em> $\pi - (\alpha+\beta+\gamma)$. This is the area formula of the Lobachevsky plane with $K = -1/k^2$.</p>
+    </details>
+
+    <details>
+      <summary>Carrying a vector around a triangle</summary>
+      <p>Move an arrow along a geodesic so that it keeps the same angle with the path: this is <em>parallel transport</em>. On a plane, an arrow carried around any closed path comes back pointing the way it started. On a curved surface it comes back turned, and for a geodesic triangle the angle of turning is exactly $\iint_T K\,dA$, the same number as the excess or the defect of the triangle.</p>
+    </details>
+
+    <details>
+      <summary>Circles and the “sphere of imaginary radius”</summary>
+      <p>On a surface of constant curvature the circumference of a geodesic circle of radius $\rho$ is
+      $$C = 2\pi R \sin\frac{\rho}{R} \quad (K = 1/R^2), \qquad C = 2\pi\rho \quad (K=0), \qquad C = 2\pi k \sinh\frac{\rho}{k} \quad (K = -1/k^2).$$
+      Put $R = ik$ in the first formula: since $\sin(\rho/(ik)) = -i\sinh(\rho/k)$, it becomes the third. Lambert and Lobachevsky noticed this kind of correspondence between the formulas of spherical geometry and those of the new geometry, which is why the hyperbolic plane was called a sphere of imaginary radius (see Chapter 2).</p>
+    </details>
+
+    <p class="eyebrow">Coming next</p>
+    <p>Lab 2 shows the same figures in the four models of the hyperbolic plane, and Lab 8 the conics behind them: the absolute of Cayley and Klein, real for hyperbolic geometry and imaginary for elliptic geometry.</p>
+  </div>
+</section>
+<footer><a href="./">Back to the thesis chapters</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script type="module" src="labs/curvature.js"></script>
+</body>
+</html>

@@ -70,6 +70,7 @@ a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(
 .tab:hover{color:var(--ink)}
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
 .tab[aria-selected="true"] .num{color:var(--accent);opacity:1}
+.tab-link{text-decoration:none}
 .tab .dot{width:.4rem;height:.4rem;border-radius:50%;background:var(--draft);opacity:.7;align-self:center}
 
 /* ---------- chapter layout ---------- */
@@ -790,6 +791,14 @@ CHAPTERS.forEach(function(ch){
   }
   main.appendChild(sec); panels[ch.id]=sec;
 });
+
+/* link to the Laboratory (labs.html, a separate hand-written page) at the end of the tab rail */
+(function(){
+  const a=document.createElement("a");
+  a.className="tab tab-link"; a.href="labs.html"; a.setAttribute("role","presentation");
+  a.innerHTML='<span class="num">⚗</span><span>Laboratory</span>';
+  tablist.appendChild(a);
+})();
 
 addPortraits(panels.ch2);
 addSiteFigs(panels.ch2);
