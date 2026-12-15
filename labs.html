@@ -50,7 +50,6 @@ button,select,input{font:inherit}
 .masthead .back:hover{color:var(--accent)}
 .masthead h1{font-family:var(--f-display);font-weight:600;font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.1;margin:.2rem 0 0}
 .masthead p{margin:.15rem 0 0;font-family:var(--f-ui);font-size:.82rem;color:var(--muted)}
-.trackset{font-family:var(--f-ui);font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--sheet)}
 .seg button{border:0;background:none;color:var(--muted);padding:.32rem .7rem;cursor:pointer;font-size:.8rem;font-family:var(--f-ui)}
 .seg button+button{border-left:1px solid var(--rule)}
@@ -121,12 +120,8 @@ button,select,input{font:inherit}
 .exps button:hover{border-color:var(--accent)}
 .exps b{font-weight:600}
 .exps span{color:var(--muted);font-size:.8rem}
-.exps .tr{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 .katex{font-size:1.02em}
 
-/* tracks: 1 = look, 2 = measure, 3 = formulas */
-body[data-track="1"] .t2, body[data-track="1"] .t3, body[data-track="2"] .t3{display:none!important}
-body:not([data-track="1"]) .t1only{display:none!important}
 
 /* theory below the lab */
 .theory{max-width:96rem;margin:0 auto;padding:.5rem 16px 4rem}
@@ -141,32 +136,24 @@ body:not([data-track="1"]) .t1only{display:none!important}
 footer{max-width:96rem;margin:0 auto;padding:0 16px 2rem;font-family:var(--f-ui);font-size:.75rem;color:var(--muted)}
 </style>
 </head>
-<body data-track="2">
+<body>
 <header class="masthead">
   <div>
     <a class="back" href="./">← Non-Euclidean Geometry in the Italian Liceo</a>
     <h1>Laboratory</h1>
     <p>Experiments to turn, drag and measure. Every number is computed live from the surface.</p>
   </div>
-  <div class="trackset">
-    <span>Level</span>
-    <div class="seg" role="group" aria-label="Level of detail">
-      <button type="button" data-track="1" title="Pictures and angle sums">1 · Look</button>
-      <button type="button" data-track="2" title="Add the measurements">2 · Measure</button>
-      <button type="button" data-track="3" title="Add the formulas">3 · Formulas</button>
-    </div>
-  </div>
 </header>
 
 <nav class="tabs" aria-label="Labs"><div class="tabs-inner">
   <a class="tab" aria-current="page" href="labs.html"><span class="num">1</span><span>Curvature</span></a>
   <span class="tab soon"><span class="num">2</span><span>Four models</span></span>
-  <span class="tab soon"><span class="num">3</span><span>Parallels</span></span>
-  <span class="tab soon"><span class="num">4</span><span>Triangles</span></span>
-  <span class="tab soon"><span class="num">5</span><span>Isometries</span></span>
-  <span class="tab soon"><span class="num">6</span><span>Tessellations</span></span>
-  <span class="tab soon"><span class="num">7</span><span>Parallel postulate</span></span>
-  <span class="tab soon"><span class="num">8</span><span>Conics</span></span>
+  <span class="tab soon"><span class="num">3</span><span>Conics</span></span>
+  <span class="tab soon"><span class="num">4</span><span>Parallels</span></span>
+  <span class="tab soon"><span class="num">5</span><span>Triangles</span></span>
+  <span class="tab soon"><span class="num">6</span><span>Isometries</span></span>
+  <span class="tab soon"><span class="num">7</span><span>Tessellations</span></span>
+  <span class="tab soon"><span class="num">8</span><span>Parallel postulate</span></span>
 </div></nav>
 
 <main class="lab" id="lab1">
@@ -202,7 +189,7 @@ footer{max-width:96rem;margin:0 auto;padding:0 16px 2rem;font-family:var(--f-ui)
       <h3>Colour by</h3>
       <div class="seg" role="group" aria-label="Colour map" id="cmap">
         <button type="button" data-c="K">Gaussian curvature K</button>
-        <button type="button" data-c="H" class="t2">Mean curvature H</button>
+        <button type="button" data-c="H">Mean curvature H</button>
         <button type="button" data-c="none">None</button>
       </div>
       <div class="legend" id="legend">
@@ -280,7 +267,7 @@ footer{max-width:96rem;margin:0 auto;padding:0 16px 2rem;font-family:var(--f-ui)
     </details>
 
     <p class="eyebrow">Coming next</p>
-    <p>Lab 2 shows the same figures in the four models of the hyperbolic plane, and Lab 8 the conics behind them: the absolute of Cayley and Klein, real for hyperbolic geometry and imaginary for elliptic geometry.</p>
+    <p>Lab 2 shows the same figures in the four models of the hyperbolic plane, and Lab 3 the conics behind them: the absolute of Cayley and Klein, real for hyperbolic geometry and imaginary for elliptic geometry.</p>
   </div>
 </section>
 <footer><a href="./">Back to the thesis chapters</a></footer>
