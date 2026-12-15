@@ -42,8 +42,15 @@ fallback the page shows a short "being drawn" note. Prefer extending the convert
 - Lab 1 Curvature: `labs/curv-math.js` (mathematics, no drawing: surfaces, curvature, geodesics by RK4,
   shooting, Gauss–Bonnet integral, parallel transport, geodesic circles) and `labs/curvature.js` (three.js
   scene, panel, experiments). Three.js 0.160 and KaTeX from CDNs. No levels: everything is shown to every reader (the thesis's trajectories are not used on the Laboratory page, author 2026-12-15).
-- Planned labs (rail shows them as "soon"): 2 Four models, 3 Conics (Cayley–Klein absolute, real and imaginary
-  conics; moved up from 8 on 2026-12-15), 4 Parallels, 5 Triangles, 6 Isometries, 7 Tessellations, 8 Parallel postulate.
+- Each lab is its own page: `labs.html` (Lab 1), `lab2.html`, `lab3.html`; shared styles in `labs/labs.css`.
+  When adding a lab, update the rail in every lab page.
+- Lab 2 Four models: `labs/hyp-math.js` (hyperboloid points, conversions to disk/Klein/half-plane, the four distance
+  formulas, circles, horocycles, equidistant curves, disk isometries) and `labs/models.js` (three 2D canvases + three.js
+  hyperboloid with both projections).
+- Lab 3 Conics: `labs/ck-math.js` (Cayley–Klein plane with absolute K(x²+y²)+z²=0: distance, complex cross-ratio,
+  Laguerre angles, circles as conics, polars) and `labs/conics.js`. K = −1 is the Klein disk of Lab 2, K = 1 Cayley's
+  absolute x²+y²+z²=0 (thesis §2.4).
+- Planned (rail shows them as "soon"): 4 Parallels, 5 Triangles, 6 Isometries, 7 Tessellations, 8 Parallel postulate.
 
 ## Content rules (from the author)
 - Use only material from the thesis files. Citations exactly as in the thesis (biblatex alphabetic labels).
