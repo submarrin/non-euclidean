@@ -2,7 +2,7 @@
 :root{
   --paper:#F4F5F1; --sheet:#FBFBF8; --ink:#1C232E; --muted:#5A6371; --rule:#D8DBD2;
   --accent:#2C5A60; --accent-soft:#E2EBE9; --warm:#A85F2A; --warm-soft:#F3E6D9;
-  --scene:#ECEEE8; --surf0:#E2E5DE;
+  --scene:#E4E7E1; --surf0:#F0F2EC;
   --f-display:"Cormorant Garamond","EB Garamond",Garamond,"Times New Roman",serif;
   --f-body:"Literata",Georgia,"Times New Roman",serif;
   --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -12,14 +12,14 @@
   :root:not([data-theme="light"]){
     --paper:#12161B; --sheet:#171C22; --ink:#E1E5DF; --muted:#9AA3AE; --rule:#2B323B;
     --accent:#86BDBD; --accent-soft:#1E2B2E; --warm:#E0A86E; --warm-soft:#2E2418;
-    --scene:#14191E; --surf0:#3A434B;
+    --scene:#101418; --surf0:#5B6A71;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
     --paper:#12161B; --sheet:#171C22; --ink:#E1E5DF; --muted:#9AA3AE; --rule:#2B323B;
     --accent:#86BDBD; --accent-soft:#1E2B2E; --warm:#E0A86E; --warm-soft:#2E2418;
-    --scene:#14191E; --surf0:#3A434B;
+    --scene:#101418; --surf0:#5B6A71;
     color-scheme:dark;
   }
 
@@ -62,7 +62,7 @@ button,select,input{font:inherit}
 .viewbar{position:absolute;top:.6rem;left:.6rem;display:flex;gap:.4rem;flex-wrap:wrap;z-index:2}
 .viewbar .seg{box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .hint{position:absolute;left:.7rem;bottom:.6rem;right:.7rem;font-family:var(--f-ui);font-size:.78rem;color:var(--muted);pointer-events:none;text-shadow:0 0 6px var(--scene)}
-.lbl{position:absolute;transform:translate(-50%,-130%);font-family:var(--f-body);font-style:italic;font-weight:600;font-size:1rem;color:var(--ink);pointer-events:none;text-shadow:0 0 4px var(--scene),0 0 8px var(--scene);z-index:1}
+.lbl{position:absolute;transform:translate(-50%,-140%);font-family:var(--f-body);font-style:italic;font-weight:400;font-size:.95rem;line-height:1;color:var(--ink);pointer-events:none;z-index:1;background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:.22rem .38rem;opacity:.94}
 .warn{position:absolute;top:3.2rem;left:.7rem;right:.7rem;font-family:var(--f-ui);font-size:.8rem;background:var(--warm-soft);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:.45rem .6rem;z-index:2}
 
 .panel{font-family:var(--f-ui);font-size:.86rem;line-height:1.45;display:grid;gap:.9rem;min-width:0}
