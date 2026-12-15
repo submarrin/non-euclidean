@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="theme.js"></script>
+<title>Laboratory · Conics and the absolute</title>
+<meta name="description" content="The absolute of Cayley and Klein: one conic, real or imaginary, turns the straight lines of the plane into hyperbolic, Euclidean or elliptic geometry. Distances and angles as cross-ratios, imaginary points, circles as conics.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<link rel="stylesheet" href="labs/labs.css">
+</head>
+<body>
+<header class="masthead">
+  <div>
+    <a class="back" href="./">← Non-Euclidean Geometry in the Italian Liceo</a>
+    <h1>Laboratory</h1>
+    <p>Experiments to turn, drag and measure. Every number is computed live from the figure.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Labs"><div class="tabs-inner">
+  <a class="tab" href="labs.html"><span class="num">1</span><span>Curvature</span></a>
+  <a class="tab" href="lab2.html"><span class="num">2</span><span>Four models</span></a>
+  <a class="tab" aria-current="page" href="lab3.html"><span class="num">3</span><span>Conics</span></a>
+  <span class="tab soon"><span class="num">4</span><span>Parallels</span></span>
+  <span class="tab soon"><span class="num">5</span><span>Triangles</span></span>
+  <span class="tab soon"><span class="num">6</span><span>Isometries</span></span>
+  <span class="tab soon"><span class="num">7</span><span>Tessellations</span></span>
+  <span class="tab soon"><span class="num">8</span><span>Parallel postulate</span></span>
+</div></nav>
+
+<main class="lab" id="lab3">
+  <div class="stage">
+    <div class="mview wide" id="ckview">
+      <canvas id="ck"></canvas>
+      <div class="cap" id="ckcap"></div>
+      <div class="inset" id="insetBox"><canvas id="inset"></canvas><div class="cap" id="insetCap">line PQ in the complex plane</div></div>
+    </div>
+    <p class="hint" style="position:static;margin:.5rem 0 0" id="hint"></p>
+  </div>
+
+  <aside class="panel" aria-label="Controls">
+    <div class="card">
+      <p class="intro">Choose a conic, the <em>absolute</em>, and the straight lines of the plane become the lines of a geometry: distances and angles are cross-ratios with the absolute. A real circle gives the hyperbolic plane (this is the Klein disk of Lab 2), an imaginary conic gives the elliptic plane, and in between lies Euclid.</p>
+    </div>
+    <div class="card">
+      <h3>The absolute</h3>
+      <div class="kslider">
+        <div class="slider" style="grid-template-columns:5.5rem minmax(0,1fr) 3.2rem"><label for="slK">curvature K</label><input id="slK" type="range" min="-1" max="1" step="0.01" value="-1"><output id="outK"></output></div>
+        <div class="ends"><span>hyperbolic</span><span>Euclidean</span><span>elliptic</span></div>
+      </div>
+      <div class="btns">
+        <button class="btn" type="button" data-k="-1">K = −1</button>
+        <button class="btn" type="button" data-k="0">K = 0</button>
+        <button class="btn" type="button" data-k="1">K = 1</button>
+        <button class="btn primary" type="button" id="play">Play K from −1 to 1</button>
+      </div>
+      <p class="geom" id="geomName"></p>
+      <div class="formula" id="absEq"></div>
+    </div>
+    <div class="card">
+      <h3>Figure</h3>
+      <div class="chips" id="figs"></div>
+      <div class="checks">
+        <label><input type="checkbox" id="optLines" checked> Whole lines</label>
+        <label><input type="checkbox" id="optPolars"> Polars of the points</label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Measurements</h3>
+      <div id="readout"></div>
+    </div>
+    <div class="card">
+      <h3>Experiments <small>click to set up</small></h3>
+      <ul class="exps" id="exps"></ul>
+    </div>
+  </aside>
+</main>
+
+<section class="theory" id="theory">
+  <div class="book">
+    <h2>The ideas behind the experiments</h2>
+    <details open>
+      <summary>Measuring with a conic</summary>
+      <p>Work in the projective plane, with points $(x:y:z)$; the chart drawn here is $z=1$. Fix a conic, the <em>absolute</em>. Cayley (1859) and Klein (1871) defined the distance of two points $P, Q$ from the two points $A, B$ where the line $PQ$ meets the absolute:
+      $$d(P,Q) = \frac{1}{2\sqrt{|K|}}\,\bigl|\ln\,(P,Q;A,B)\bigr|,$$
+      where $(P,Q;A,B)$ is the cross-ratio of the four points on the line. A projective map that keeps the absolute in place keeps cross-ratios, so it is an isometry. Here the absolute is
+      $$K\,(x^2+y^2) + z^2 = 0 .$$</p>
+    </details>
+    <details>
+      <summary>Real absolute: the hyperbolic plane</summary>
+      <p>For $K<0$ the absolute is the real circle $x^2+y^2 = 1/|K|$. Only the points inside it are points of the geometry. As $Q$ moves towards the circle, $Q$ approaches $B$ and the cross-ratio tends to $0$ or $\infty$, so $d(P,Q)\to\infty$: the absolute is at infinite distance. For $K=-1$ this is exactly the Klein disk of Lab 2, with $d = \tfrac12|\ln[A,P;Q,B]|$.</p>
+    </details>
+    <details>
+      <summary>Imaginary absolute: the elliptic plane</summary>
+      <p>For $K>0$ the absolute $K(x^2+y^2)+z^2=0$ has no real points at all. For $K=1$ it is the conic $x^2+y^2+z^2=0$ that Cayley used for spherical geometry (Chapter 2). Every line still meets it, in two complex conjugate points $A, B = p + t(q-p)$ with $t = a \pm bi$; the small window shows these values of $t$. The cross-ratio $(P,Q;A,B)$ is then a complex number of modulus $1$, its logarithm is $i\theta$, and the formula gives the real distance $\theta/(2\sqrt K)$. Imaginary points measure real distances.</p>
+      <p>This chart is the gnomonic projection of a sphere of radius $R = 1/\sqrt K$ from its centre onto a tangent plane: great circles become straight lines. Antipodal points of the sphere give the same point of the chart, so a line is closed, of length $\pi R$, and the cross-ratio gives the length of one of its two arcs between $P$ and $Q$.</p>
+      <p>An imaginary conic cannot be drawn. The dashed circle $x^2+y^2 = 1/K$ stands in for it: the polar of a point with respect to the imaginary conic is the reflection through $O$ of its polar with respect to the dashed circle.</p>
+    </details>
+    <details>
+      <summary>Euclid in the middle</summary>
+      <p>For $K = 0$ the equation becomes $z^2 = 0$: the line at infinity counted twice. A line now meets the absolute only at its point at infinity, the cross-ratio formula degenerates, and the distance becomes the limit of the hyperbolic or elliptic distance as $K\to 0$, which is the ordinary $|PQ|$. Watch the absolute grow and leave the picture as $K$ approaches $0$ from either side. Cayley observed that for Euclidean geometry the absolute, seen as a conic of lines, degenerates into the lines through two imaginary points of the line at infinity, the <em>circular points</em> $(1:\pm i:0)$ (Chapter 2).</p>
+    </details>
+    <details>
+      <summary>Angles: Laguerre's formula</summary>
+      <p>Angles are measured with the absolute too. From a point $P$ of the plane draw the two tangents to the absolute; for a point inside a real circle, and for every point when the absolute is imaginary, these tangents are imaginary lines. The angle between two lines through $P$ is
+      $$\theta = \tfrac{1}{2}\,\bigl|\ln\,(\ell, m; t_1, t_2)\bigr|,$$
+      the cross-ratio of the two lines with the two tangents (Laguerre, 1853, for the Euclidean case, where the tangents are the lines to the circular points). The Triangle figure shows the slopes of the two tangents at $A$ and the angle obtained from them.</p>
+    </details>
+    <details>
+      <summary>Circles are conics, polars are lines</summary>
+      <p>The circle of centre $O$ and radius $\rho$ is the set of points $X$ with $B(O,X)^2 = q\,B(O,O)\,B(X,X)$, where $B(p,q) = 1 + K\,p\cdot q$ and $q = \cos^2(\sqrt K\rho)$ or $\cosh^2(\sqrt{-K}\rho)$. This is an equation of degree two, so every circle of these geometries is a conic in the chart: an ellipse that touches the absolute at two imaginary points.</p>
+      <p>The <em>polar</em> of a point $P$ is the line $B(P,X)=0$. For $K>0$ it is the line of all points at distance $\pi R/2$ from $P$; for $K<0$ the polar of a point inside the circle lies outside it, and the lines through $P$ perpendicular to a line $\ell$ all pass through the pole of $\ell$.</p>
+    </details>
+    <p class="eyebrow">Next</p>
+    <p>Lab 4 (Parallels) uses the real absolute of the hyperbolic case: the two parallels through a point meet the line at its two ends on the absolute.</p>
+  </div>
+</section>
+<footer><a href="./">Back to the thesis chapters</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script type="module" src="labs/conics.js"></script>
+</body>
+</html>

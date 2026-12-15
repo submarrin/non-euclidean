@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="theme.js"></script>
 <title>Laboratory · Curvature and surfaces</title>
 <meta name="description" content="Interactive experiments in non-Euclidean geometry: curvature, geodesic triangles, the Gauss–Bonnet theorem, parallel transport and geodesic circles on the sphere, the pseudosphere and other surfaces.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -18,137 +19,21 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-<style>
-/* Same palette and type as the main page (src/page.html). */
-:root{
-  --paper:#F4F5F1; --sheet:#FBFBF8; --ink:#1C232E; --muted:#5A6371; --rule:#D8DBD2;
-  --accent:#2C5A60; --accent-soft:#E2EBE9; --warm:#A85F2A; --warm-soft:#F3E6D9;
-  --scene:#ECEEE8; --surf0:#E2E5DE;
-  --f-display:"Cormorant Garamond","EB Garamond",Garamond,"Times New Roman",serif;
-  --f-body:"Literata",Georgia,"Times New Roman",serif;
-  --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --measure:66ch;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --paper:#12161B; --sheet:#171C22; --ink:#E1E5DF; --muted:#9AA3AE; --rule:#2B323B;
-    --accent:#86BDBD; --accent-soft:#1E2B2E; --warm:#E0A86E; --warm-soft:#2E2418;
-    --scene:#14191E; --surf0:#3A434B;
-    color-scheme:dark;
-  }
-}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.6}
-a{color:var(--accent)}
-button,select,input{font:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
-
-/* header and lab rail */
-.masthead{padding:1.1rem 16px .6rem;max-width:96rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;align-items:flex-end;justify-content:space-between}
-.masthead .back{font-family:var(--f-ui);font-size:.8rem;text-decoration:none;color:var(--muted)}
-.masthead .back:hover{color:var(--accent)}
-.masthead h1{font-family:var(--f-display);font-weight:600;font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.1;margin:.2rem 0 0}
-.masthead p{margin:.15rem 0 0;font-family:var(--f-ui);font-size:.82rem;color:var(--muted)}
-.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--sheet)}
-.seg button{border:0;background:none;color:var(--muted);padding:.32rem .7rem;cursor:pointer;font-size:.8rem;font-family:var(--f-ui)}
-.seg button+button{border-left:1px solid var(--rule)}
-.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--ink);font-weight:600}
-.tabs{border-bottom:1px solid var(--rule);background:var(--paper);position:sticky;top:0;z-index:10}
-.tabs-inner{max-width:96rem;margin:0 auto;display:flex;gap:.1rem;overflow-x:auto;padding:0 16px;scrollbar-width:thin}
-.tab{flex:0 0 auto;font-family:var(--f-ui);font-size:.85rem;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;padding:.65rem .55rem .55rem;white-space:nowrap;display:flex;gap:.4rem;align-items:baseline}
-.tab .num{font-weight:600;color:var(--ink);opacity:.55}
-.tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
-.tab[aria-current="page"] .num{color:var(--accent);opacity:1}
-.tab.soon{opacity:.55;cursor:default}
-.tab.soon::after{content:"soon";font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--rule);border-radius:3px;padding:0 .25rem;margin-left:.1rem}
-
-/* lab layout: 3D view on the left, controls on the right */
-.lab{max-width:96rem;margin:0 auto;padding:1rem 16px 1rem;display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
-@media (min-width:980px){ .lab{grid-template-columns:minmax(0,1fr) 25rem;align-items:start} }
-.stage{position:relative;min-width:0}
-@media (min-width:980px){ .stage{position:sticky;top:3.2rem} }
-.view{position:relative;height:min(72vh,46rem);min-height:22rem;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--scene);touch-action:none}
-@media (max-width:979px){ .view{height:62vh} }
-.view canvas{display:block;width:100%;height:100%;cursor:grab}
-.view canvas.pick{cursor:crosshair}
-.view canvas.drag{cursor:grabbing}
-.viewbar{position:absolute;top:.6rem;left:.6rem;display:flex;gap:.4rem;flex-wrap:wrap;z-index:2}
-.viewbar .seg{box-shadow:0 1px 2px rgba(0,0,0,.06)}
-.hint{position:absolute;left:.7rem;bottom:.6rem;right:.7rem;font-family:var(--f-ui);font-size:.78rem;color:var(--muted);pointer-events:none;text-shadow:0 0 6px var(--scene)}
-.lbl{position:absolute;transform:translate(-50%,-130%);font-family:var(--f-body);font-style:italic;font-weight:600;font-size:1rem;color:var(--ink);pointer-events:none;text-shadow:0 0 4px var(--scene),0 0 8px var(--scene);z-index:1}
-.warn{position:absolute;top:3.2rem;left:.7rem;right:.7rem;font-family:var(--f-ui);font-size:.8rem;background:var(--warm-soft);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:.45rem .6rem;z-index:2}
-
-.panel{font-family:var(--f-ui);font-size:.86rem;line-height:1.45;display:grid;gap:.9rem;min-width:0}
-.card{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:.8rem .9rem}
-.card h3{font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0 0 .55rem;font-weight:600;display:flex;justify-content:space-between;gap:.5rem}
-.card h3 small{letter-spacing:0;text-transform:none;font-weight:400}
-.intro{font-family:var(--f-body);font-size:.98rem;margin:0}
-.chips{display:flex;flex-wrap:wrap;gap:.35rem}
-.chips .sub{flex-basis:100%;font-size:.72rem;color:var(--muted);margin:.25rem 0 0}
-.chip{border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:999px;padding:.28rem .7rem;cursor:pointer;font-size:.82rem}
-.chip:hover{border-color:var(--accent)}
-.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--sheet)}
-.formula{margin:.6rem 0 0;padding:.5rem .6rem;background:var(--paper);border-radius:6px;overflow-x:auto;font-size:.95rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.3rem;min-width:0}
-.formula .katex-display{overflow-x:auto;overflow-y:hidden;margin:.3rem 0;padding:.1rem 0}
-.panel>*,.card>*{min-width:0}
-.formula .note{font-size:.8rem;color:var(--muted)}
-.sliders{display:grid;gap:.45rem;margin-top:.6rem}
-.slider{display:grid;grid-template-columns:8.5rem minmax(0,1fr) 3.2rem;gap:.5rem;align-items:center}
-.slider label{color:var(--muted);font-size:.8rem}
-.slider input{width:100%;accent-color:var(--accent)}
-.slider output{font-variant-numeric:tabular-nums;text-align:right}
-.legend{margin-top:.6rem}
-.legend .bar{height:.55rem;border-radius:3px;position:relative}
-.legend .ticks{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:.2rem}
-.legend .mark{position:absolute;top:-.25rem;width:2px;height:1.05rem;background:var(--ink)}
-.checks{display:grid;grid-template-columns:1fr 1fr;gap:.25rem .6rem;margin-top:.55rem}
-.checks label{display:flex;gap:.4rem;align-items:center;cursor:pointer}
-.checks input{accent-color:var(--accent)}
-.rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.25rem .8rem;font-variant-numeric:tabular-nums;margin:.2rem 0 0}
-.rows dt{color:var(--muted)}
-.rows dd{margin:0;text-align:right}
-.big{font-size:1.05rem;font-weight:600}
-.says{font-family:var(--f-body);font-size:.95rem;margin:.1rem 0 .5rem}
-.ok{color:var(--accent);font-weight:600}
-.btns{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem}
-.btn{border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:6px;padding:.3rem .7rem;cursor:pointer;font-size:.82rem}
-.btn:hover{border-color:var(--accent)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--sheet)}
-.exps{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
-.exps button{width:100%;text-align:left;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:6px;padding:.45rem .6rem;cursor:pointer;display:grid;gap:.1rem}
-.exps button:hover{border-color:var(--accent)}
-.exps b{font-weight:600}
-.exps span{color:var(--muted);font-size:.8rem}
-.katex{font-size:1.02em}
-
-
-/* theory below the lab */
-.theory{max-width:96rem;margin:0 auto;padding:.5rem 16px 4rem}
-.theory .book{max-width:var(--measure)}
-.theory h2{font-family:var(--f-display);font-weight:600;font-size:1.7rem;margin:1.2rem 0 .6rem}
-.theory details{border-top:1px solid var(--rule);padding:.55rem 0}
-.theory details:last-of-type{border-bottom:1px solid var(--rule)}
-.theory summary{cursor:pointer;font-family:var(--f-display);font-weight:600;font-size:1.25rem}
-.theory details p{margin:.6rem 0}
-.theory .katex-display{overflow-x:auto;overflow-y:hidden;padding:.1rem 0}
-.theory .eyebrow{font-family:var(--f-ui);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:1.2rem 0 0}
-footer{max-width:96rem;margin:0 auto;padding:0 16px 2rem;font-family:var(--f-ui);font-size:.75rem;color:var(--muted)}
-</style>
+<link rel="stylesheet" href="labs/labs.css">
 </head>
 <body>
 <header class="masthead">
   <div>
     <a class="back" href="./">← Non-Euclidean Geometry in the Italian Liceo</a>
     <h1>Laboratory</h1>
-    <p>Experiments to turn, drag and measure. Every number is computed live from the surface.</p>
+    <p>Experiments to turn, drag and measure. Every number is computed live from the figure.</p>
   </div>
 </header>
 
 <nav class="tabs" aria-label="Labs"><div class="tabs-inner">
   <a class="tab" aria-current="page" href="labs.html"><span class="num">1</span><span>Curvature</span></a>
-  <span class="tab soon"><span class="num">2</span><span>Four models</span></span>
-  <span class="tab soon"><span class="num">3</span><span>Conics</span></span>
+  <a class="tab" href="lab2.html"><span class="num">2</span><span>Four models</span></a>
+  <a class="tab" href="lab3.html"><span class="num">3</span><span>Conics</span></a>
   <span class="tab soon"><span class="num">4</span><span>Parallels</span></span>
   <span class="tab soon"><span class="num">5</span><span>Triangles</span></span>
   <span class="tab soon"><span class="num">6</span><span>Isometries</span></span>
@@ -190,6 +75,7 @@ footer{max-width:96rem;margin:0 auto;padding:0 16px 2rem;font-family:var(--f-ui)
       <div class="seg" role="group" aria-label="Colour map" id="cmap">
         <button type="button" data-c="K">Gaussian curvature K</button>
         <button type="button" data-c="H">Mean curvature H</button>
+        <button type="button" data-c="T">Above / below the tangent plane</button>
         <button type="button" data-c="none">None</button>
       </div>
       <div class="legend" id="legend">
@@ -198,7 +84,7 @@ footer{max-width:96rem;margin:0 auto;padding:0 16px 2rem;font-family:var(--f-ui)
       </div>
       <div class="checks">
         <label><input type="checkbox" id="lyGrid" checked> Coordinate lines</label>
-        <label><input type="checkbox" id="lyAxes"> Axes</label>
+        <label><input type="checkbox" id="lyAxes" checked> Axes</label>
       </div>
     </div>
 
@@ -267,7 +153,7 @@ footer{max-width:96rem;margin:0 auto;padding:0 16px 2rem;font-family:var(--f-ui)
     </details>
 
     <p class="eyebrow">Coming next</p>
-    <p>Lab 2 shows the same figures in the four models of the hyperbolic plane, and Lab 3 the conics behind them: the absolute of Cayley and Klein, real for hyperbolic geometry and imaginary for elliptic geometry.</p>
+    <p><a href="lab2.html">Lab 2</a> shows the same figures in the four models of the hyperbolic plane, and <a href="lab3.html">Lab 3</a> the conics behind them: the absolute of Cayley and Klein, real for hyperbolic geometry and imaginary for elliptic geometry.</p>
   </div>
 </section>
 <footer><a href="./">Back to the thesis chapters</a></footer>

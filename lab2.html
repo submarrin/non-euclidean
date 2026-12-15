@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="theme.js"></script>
+<title>Laboratory · Four models of the hyperbolic plane</title>
+<meta name="description" content="One figure of the Lobachevsky plane drawn at once in the Poincaré disk, the Klein disk, the upper half-plane and the hyperboloid, with distances and angles measured in each model.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<link rel="stylesheet" href="labs/labs.css">
+</head>
+<body>
+<header class="masthead">
+  <div>
+    <a class="back" href="./">← Non-Euclidean Geometry in the Italian Liceo</a>
+    <h1>Laboratory</h1>
+    <p>Experiments to turn, drag and measure. Every number is computed live from the figure.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Labs"><div class="tabs-inner">
+  <a class="tab" href="labs.html"><span class="num">1</span><span>Curvature</span></a>
+  <a class="tab" aria-current="page" href="lab2.html"><span class="num">2</span><span>Four models</span></a>
+  <a class="tab" href="lab3.html"><span class="num">3</span><span>Conics</span></a>
+  <span class="tab soon"><span class="num">4</span><span>Parallels</span></span>
+  <span class="tab soon"><span class="num">5</span><span>Triangles</span></span>
+  <span class="tab soon"><span class="num">6</span><span>Isometries</span></span>
+  <span class="tab soon"><span class="num">7</span><span>Tessellations</span></span>
+  <span class="tab soon"><span class="num">8</span><span>Parallel postulate</span></span>
+</div></nav>
+
+<main class="lab" id="lab2">
+  <div class="stage">
+    <div class="views" id="views">
+      <div class="mview"><canvas data-model="disk"></canvas><div class="cap"><b>Poincaré disk</b> 𝔻</div></div>
+      <div class="mview"><canvas data-model="klein"></canvas><div class="cap"><b>Klein disk</b></div></div>
+      <div class="mview"><canvas data-model="uhp"></canvas><div class="cap"><b>Upper half-plane</b> ℍ</div></div>
+      <div class="mview" id="hypview"><div class="cap"><b>Hyperboloid</b> ℒ · drag to turn</div></div>
+    </div>
+    <p class="hint" style="position:static;margin:.5rem 0 0" id="hint"></p>
+  </div>
+
+  <aside class="panel" aria-label="Controls">
+    <div class="card">
+      <p class="intro">The same figure of the Lobachevsky plane drawn in four models at once. Drag a point in any picture and watch the other three follow. Each model measures with its own formula, and all four give the same numbers.</p>
+    </div>
+    <div class="card">
+      <h3>Figure</h3>
+      <div class="chips" id="figs"></div>
+      <div class="sliders" id="figParams"></div>
+      <div class="checks">
+        <label><input type="checkbox" id="optGrid" checked> Polar grid</label>
+        <label><input type="checkbox" id="optRays" checked> Projections</label>
+        <label><input type="checkbox" id="optLines"> Whole lines</label>
+        <label><input type="checkbox" id="optMove"> Move the plane</label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Measurements</h3>
+      <div id="readout"></div>
+    </div>
+    <div class="card">
+      <h3>Experiments <small>click to set up</small></h3>
+      <ul class="exps" id="exps"></ul>
+    </div>
+  </aside>
+</main>
+
+<section class="theory" id="theory">
+  <div class="book">
+    <h2>The ideas behind the experiments</h2>
+    <details open>
+      <summary>Four pictures of one plane</summary>
+      <p>No surface in ordinary space carries the whole Lobachevsky plane (Lab 1), so we draw it in models. A model is a set of points with a rule for lines, distances and angles that satisfies all the axioms of hyperbolic geometry. The four models here are isometric: there are maps between them that preserve every distance. This lab draws one figure through these maps, so the four pictures always show the same figure. Here the curvature is $K=-1$, so Lobachevsky's constant is $k=1$.</p>
+    </details>
+    <details>
+      <summary>The hyperboloid and its two projections</summary>
+      <p>The hyperboloid model $\mathcal L$ is the upper sheet of $x^2+y^2-t^2=-1$, with the metric $ds^2 = dx^2+dy^2-dt^2$. It is the “sphere of radius $i$”: the distance between two of its points is
+      $$\cosh d = t_1t_2 - x_1x_2 - y_1y_2,$$
+      the hyperbolic counterpart of $\cos\theta = x_1x_2+y_1y_2+z_1z_2$ on the unit sphere. Lines are the sections of $\mathcal L$ by planes through the origin.</p>
+      <p>Project from the origin onto the plane $t=1$: a point $(x,y,t)$ goes to $(x/t,\,y/t)$ and the planes through the origin become chords. This is the Klein disk. Project from $S=(0,0,-1)$ onto the plane $t=0$: the point goes to $\bigl(x/(1+t),\,y/(1+t)\bigr)$, and this is the Poincaré disk. With “Projections” on, the 3D picture shows both rays for every point of the figure.</p>
+    </details>
+    <details>
+      <summary>Distances in each model</summary>
+      <p>Poincaré disk: $d(z,w) = 2\operatorname{artanh}\dfrac{|z-w|}{|1-\bar z w|}$. Upper half-plane: $\cosh d = 1 + \dfrac{|z-w|^2}{2\,\mathrm{Im}\,z\,\mathrm{Im}\,w}$. Klein disk: if the chord through $P$ and $Q$ meets the circle at $A$ and $B$, in the order $A,P,Q,B$, then
+      $$d(P,Q) = \tfrac12\bigl|\ln[A,P;Q,B]\bigr|, \qquad [A,P;Q,B] = \frac{AP\cdot QB}{AQ\cdot PB}.$$
+      The half-plane and the Poincaré disk are joined by the Cayley map $w = i\,\dfrac{1+z}{1-z}$, which sends the centre of the disk to $i$. The Measurements card computes the distance in each model with its own formula, from that model's coordinates.</p>
+    </details>
+    <details>
+      <summary>Angles: conformal and not conformal</summary>
+      <p>In the Poincaré disk and in the half-plane the angle between two lines is the ordinary angle between their tangents: these models are <em>conformal</em>. Their lines are circular arcs, so straightness is lost. The Klein model keeps lines straight, but its angles are distorted, except at the centre of the disk. The Triangle figure lists, for each corner, the true angle and the angle you would measure with a protractor on each picture.</p>
+    </details>
+    <details>
+      <summary>Circles, horocycles and equidistant curves</summary>
+      <p>A hyperbolic circle is drawn as a Euclidean circle in the Poincaré disk and in the half-plane, but its hyperbolic centre is not the Euclidean centre of the drawing. Its circumference is $2\pi\sinh r$ and its area $2\pi(\cosh r - 1)$, both larger than in the plane.</p>
+      <p>Let the centre run off to an ideal point $\xi$ of the boundary while the circle keeps passing through a point $P$: the limit is a <em>horocycle</em>. In the Poincaré disk it is a circle tangent to the boundary at $\xi$; in the half-plane with $\xi=\infty$ it is a horizontal line. The points at a fixed distance $h$ from a line form an <em>equidistant curve</em> (hypercycle). It is not a line: in the Poincaré disk it is a circular arc through the two ends of the line, which meets the boundary at an angle different from $90^\circ$.</p>
+    </details>
+    <details>
+      <summary>Moving the whole plane</summary>
+      <p>With “Move the plane” on, dragging an empty part of a picture applies an isometry to everything: in the Poincaré disk the map $z\mapsto \dfrac{z+c}{1+\bar c z}$ composed with its inverse for another point. The figure slides towards the edge and shrinks in the drawing, but every measurement stays the same: every point of the hyperbolic plane looks like every other.</p>
+    </details>
+    <p class="eyebrow">Next</p>
+    <p><a href="lab3.html">Lab 3</a> takes the circle of the Klein disk as the starting point: change this conic, make it imaginary, and the same straight lines carry elliptic or Euclidean geometry.</p>
+  </div>
+</section>
+<footer><a href="./">Back to the thesis chapters</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script type="module" src="labs/models.js"></script>
+</body>
+</html>

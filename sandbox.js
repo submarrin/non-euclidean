@@ -252,6 +252,7 @@ function mount(root, opts){
   if("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas.parentElement);
   window.addEventListener("resize",resize);
   try{ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw); }catch(e){}
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 
   SCENES.triangle(); setTool("move"); resize();
   return {redraw:resize};
