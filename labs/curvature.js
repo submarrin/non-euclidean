@@ -33,9 +33,8 @@ const DEFAULTS = {
 const st = {
   surf: "pseudosphere", values: {}, color: "K", tool: "triangle",
   P: null, tri: [null, null, null], next: 0, rho: 0.8,
-  grid: true, axes: false, track: 2
+  grid: true, axes: false
 };
-try { const t = +localStorage.getItem("lab-track"); if (t >= 1 && t <= 3) st.track = t; } catch (e) {}
 
 let S = null;              // the current surface (from curv-math)
 let triRes = null, intRes = null, circRes = null, transRes = null;
@@ -294,8 +293,8 @@ function drawPoint() {
   // tangent plane
   const q = new THREE.Mesh(new THREE.PlaneGeometry(0.55 * SIZE, 0.55 * SIZE), new THREE.MeshBasicMaterial({ color: new THREE.Color(COL.ink).getHex(), transparent: true, opacity: COL.dark ? 0.14 : 0.1, side: THREE.DoubleSide, depthWrite: false }));
   q.position.set(...P.p); q.lookAt(new THREE.Vector3(...M.add(P.p, g.n)));
-  q.userData.t2 = true; q.visible = st.track >= 2; overlay.add(q);
-  if (st.track >= 2) {
+  overlay.add(q);
+  {
     const a = 0.24 * SIZE;
     polyline([M.add(P.p, M.scl(g.d1, -a)), M.add(P.p, M.scl(g.d1, a))], COL.accent, 3.5);
     polyline([M.add(P.p, M.scl(g.d2, -a)), M.add(P.p, M.scl(g.d2, a))], COL.warm, 3.5, { dashed: true });
@@ -375,14 +374,14 @@ function updateReadout() {
     const P = pt(st.P), g = M.local(S, P.u, P.v);
     let h = `<p class="says">At P the surface is ${bendWords(g.K, g.k1, g.k2)}.</p>`;
     h += `<dl class="rows"><dt>Gaussian curvature K</dt><dd class="big">${fmt(g.K, 4)}</dd>`;
-    h += `<dt class="t2">mean curvature H</dt><dd class="t2">${fmt(g.H, 4)}</dd>`;
-    h += `<dt class="t2">principal curvatures k₁, k₂</dt><dd class="t2">${fmt(g.k1, 3)}, ${fmt(g.k2, 3)}</dd>`;
-    h += `<dt class="t2">check k₁·k₂</dt><dd class="t2">${fmt(g.k1 * g.k2, 4)}</dd>`;
-    h += `<dt class="t2">normal n</dt><dd class="t2">(${fmt(g.n[0], 2)}, ${fmt(g.n[1], 2)}, ${fmt(g.n[2], 2)})</dd>`;
-    if (S.K0 != null) h += `<dt class="t2">K of the surface</dt><dd class="t2">${fmt(S.K0, 4)} everywhere</dd>`;
+    h += `<dt>mean curvature H</dt><dd>${fmt(g.H, 4)}</dd>`;
+    h += `<dt>principal curvatures k₁, k₂</dt><dd>${fmt(g.k1, 3)}, ${fmt(g.k2, 3)}</dd>`;
+    h += `<dt>check k₁·k₂</dt><dd>${fmt(g.k1 * g.k2, 4)}</dd>`;
+    h += `<dt>normal n</dt><dd>(${fmt(g.n[0], 2)}, ${fmt(g.n[1], 2)}, ${fmt(g.n[2], 2)})</dd>`;
+    if (S.K0 != null) h += `<dt>K of the surface</dt><dd>${fmt(S.K0, 4)} everywhere</dd>`;
     h += `</dl>`;
-    h += `<p class="t2" style="color:var(--muted);font-size:.8rem;margin:.5rem 0 0">Lines through P: principal directions (k₁ solid, k₂ dashed). Grey square: tangent plane. Arrow: normal. The sign of H depends on which side the normal points to; K does not.</p>`;
-    h += `<div class="formula t3">${tex(String.raw`\mathrm{I}=\begin{pmatrix}E&F\\F&G\end{pmatrix}=\begin{pmatrix}${fmt(g.E)}&${fmt(g.F)}\\${fmt(g.F)}&${fmt(g.G)}\end{pmatrix},\quad \mathrm{II}=\begin{pmatrix}L&M\\M&N\end{pmatrix}=\begin{pmatrix}${fmt(g.L)}&${fmt(g.M)}\\${fmt(g.M)}&${fmt(g.N)}\end{pmatrix}`, true)}
+    h += `<p style="color:var(--muted);font-size:.8rem;margin:.5rem 0 0">Lines through P: principal directions (k₁ solid, k₂ dashed). Grey square: tangent plane. Arrow: normal. The sign of H depends on which side the normal points to; K does not.</p>`;
+    h += `<div class="formula">${tex(String.raw`\mathrm{I}=\begin{pmatrix}E&F\\F&G\end{pmatrix}=\begin{pmatrix}${fmt(g.E)}&${fmt(g.F)}\\${fmt(g.F)}&${fmt(g.G)}\end{pmatrix},\quad \mathrm{II}=\begin{pmatrix}L&M\\M&N\end{pmatrix}=\begin{pmatrix}${fmt(g.L)}&${fmt(g.M)}\\${fmt(g.M)}&${fmt(g.N)}\end{pmatrix}`, true)}
       ${tex(String.raw`K=\frac{LN-M^2}{EG-F^2}=\frac{${fmt(g.L * g.N - g.M * g.M, 4)}}{${fmt(g.det, 4)}}=${fmt(g.K, 4)}`, true)}
       <span class="note">k₁ and k₂ are the eigenvalues of the shape operator I⁻¹·II.</span></div>`;
     R.innerHTML = h;
@@ -399,17 +398,17 @@ function updateReadout() {
     let h = `<p class="says">The angles add up to <b>${fdeg(sum, 2)}</b>: ${word}.</p>`;
     h += `<dl class="rows"><dt>α (at A)</dt><dd>${fdeg(a, 2)}</dd><dt>β (at B)</dt><dd>${fdeg(b, 2)}</dd><dt>γ (at C)</dt><dd>${fdeg(c, 2)}</dd>`;
     h += `<dt>α + β + γ</dt><dd class="big">${fdeg(sum, 2)}</dd>`;
-    h += `<dt class="t2">${ex >= 0 ? "excess" : "defect"} ${ex >= 0 ? "α+β+γ−180°" : "180°−(α+β+γ)"}</dt><dd class="t2">${fdeg(Math.abs(ex), 3)}</dd>`;
+    h += `<dt>${ex >= 0 ? "excess" : "defect"} ${ex >= 0 ? "α+β+γ−180°" : "180°−(α+β+γ)"}</dt><dd>${fdeg(Math.abs(ex), 3)}</dd>`;
     if (intRes && intRes.ok) {
-      h += `<dt class="t2">∬ K dA over the triangle</dt><dd class="t2">${fdeg(intRes.intK, 3)}</dd>`;
-      h += `<dt class="t2">area</dt><dd class="t2">${fmt(intRes.area, 4)}</dd>`;
-    } else if (!intRes) h += `<dt class="t2">∬ K dA</dt><dd class="t2">…</dd>`;
-    h += `<dt class="t2">sides AB, BC, CA</dt><dd class="t2">${triRes.sides.map(x => fmt(x, 3)).join(", ")}</dd></dl>`;
+      h += `<dt>∬ K dA over the triangle</dt><dd>${fdeg(intRes.intK, 3)}</dd>`;
+      h += `<dt>area</dt><dd>${fmt(intRes.area, 4)}</dd>`;
+    } else if (!intRes) h += `<dt>∬ K dA</dt><dd>…</dd>`;
+    h += `<dt>sides AB, BC, CA</dt><dd>${triRes.sides.map(x => fmt(x, 3)).join(", ")}</dd></dl>`;
     if (intRes && intRes.ok) {
       const diff = Math.abs(ex - intRes.intK) * DEG;
-      h += `<p class="t2" style="margin:.5rem 0 0">Gauss–Bonnet: α+β+γ−180° = ∬K dA <span class="ok">${diff < 0.05 ? "✓" : ""}</span> <span style="color:var(--muted)">(difference ${fmt(diff, 3)}°, from the numerical integration)</span></p>`;
+      h += `<p style="margin:.5rem 0 0">Gauss–Bonnet: α+β+γ−180° = ∬K dA <span class="ok">${diff < 0.05 ? "✓" : ""}</span> <span style="color:var(--muted)">(difference ${fmt(diff, 3)}°, from the numerical integration)</span></p>`;
       let f = String.raw`\alpha+\beta+\gamma-\pi=\iint_T K\,dA:\quad ${fmt(ex, 4)}\approx${fmt(intRes.intK, 4)}`;
-      h += `<div class="formula t3">${tex(f, true)}`;
+      h += `<div class="formula">${tex(f, true)}`;
       if (S.K0 != null && Math.abs(S.K0) > 1e-9) {
         h += tex(String.raw`K\cdot\text{area}=${fmt(S.K0, 4)}\times${fmt(intRes.area, 4)}=${fmt(S.K0 * intRes.area, 4)}`, true);
         if (S.K0 < 0) h += `<span class="note">With K = −1/k², the area is k² times the defect: the area formula of the Lobachevsky plane.</span>`;
@@ -429,14 +428,14 @@ function updateReadout() {
       const C = circRes.circumference, flat = TAU * st.rho, r = C / flat;
       const word = Math.abs(r - 1) < 5e-4 ? "the same as on a plane" : r < 1 ? `${fmt((1 - r) * 100, 1)}% shorter than on a plane` : `${fmt((r - 1) * 100, 1)}% longer than on a plane`;
       h += `<p class="says" style="margin-top:.6rem">The circle is ${word}.</p>`;
-      h += `<dl class="rows t2"><dt>circumference C</dt><dd class="big">${fmt(C, 4)}</dd><dt>flat circle 2πρ</dt><dd>${fmt(flat, 4)}</dd><dt>C / 2πρ</dt><dd>${fmt(r, 4)}</dd>`;
+      h += `<dl class="rows"><dt>circumference C</dt><dd class="big">${fmt(C, 4)}</dd><dt>flat circle 2πρ</dt><dd>${fmt(flat, 4)}</dd><dt>C / 2πρ</dt><dd>${fmt(r, 4)}</dd>`;
       if (S.K0 != null) h += `<dt>formula for K = ${fmt(S.K0, 3)}</dt><dd>${fmt(M.circleTheory(S.K0, st.rho), 4)}</dd>`;
       const P = pt(st.P), Kp = M.local(S, P.u, P.v).K, est = 3 / Math.PI * (flat - C) / Math.pow(st.rho, 3);
       h += `<dt>K estimated from C</dt><dd>${fmt(est, 3)}</dd><dt>K at P</dt><dd>${fmt(Kp, 3)}</dd></dl>`;
-      h += `<p class="t2" style="color:var(--muted);font-size:.8rem;margin:.4rem 0 0">The estimate 3(2πρ − C)/(πρ³) tends to K(P) as ρ gets small.</p>`;
+      h += `<p style="color:var(--muted);font-size:.8rem;margin:.4rem 0 0">The estimate 3(2πρ − C)/(πρ³) tends to K(P) as ρ gets small.</p>`;
       if (S.K0 != null) {
         const f = S.K0 > 1e-9 ? String.raw`C=\frac{2\pi}{\sqrt K}\sin(\sqrt K\rho)` : S.K0 < -1e-9 ? String.raw`C=2\pi k\sinh\frac{\rho}{k},\quad k=\frac{1}{\sqrt{-K}}=${fmt(1 / Math.sqrt(-S.K0), 3)}` : String.raw`C = 2\pi\rho`;
-        h += `<div class="formula t3">${tex(f, true)}</div>`;
+        h += `<div class="formula">${tex(f, true)}</div>`;
       }
     }
     R.innerHTML = h;
@@ -472,7 +471,7 @@ function updateTransBox() {
   if (!transRes || !transRes.res || transT < 1) { box.innerHTML = ""; return; }
   const turn = transRes.res.turn;
   let h = `<p class="says" style="margin-top:.6rem">Back at A, the arrow has turned by <b>${fdeg(Math.abs(turn), 2)}</b>.</p>`;
-  if (intRes && intRes.ok) h += `<p class="t2" style="margin:0">That is |∬K dA| = ${fdeg(Math.abs(intRes.intK), 2)}, the ${intRes.intK >= 0 ? "excess" : "defect"} of the triangle.</p>`;
+  if (intRes && intRes.ok) h += `<p style="margin:0">That is |∬K dA| = ${fdeg(Math.abs(intRes.intK), 2)}, the ${intRes.intK >= 0 ? "excess" : "defect"} of the triangle.</p>`;
   h += `<div class="sliders"><div class="slider"><label for="transT">position</label><input id="transT" type="range" min="0" max="1" step="0.001" value="1"><output></output></div></div>`;
   box.innerHTML = h;
   const s = $("transT"); s.oninput = () => { transT = +s.value; redrawTransportOnly(); };
@@ -525,11 +524,9 @@ function updateFormula() {
   let h = `<div>${tex(S.tex)}</div>`;
   if (S.K0 != null) {
     const k = S.K0;
-    h += `<div class="t1only">${Math.abs(k) < 1e-9 ? "K = 0 everywhere: flat." : k > 0 ? "The same positive curvature at every point." : "The same negative curvature at every point."}</div>`;
-    h += `<div class="t2">${tex(S.Ktex)}${S.id === "minding" ? "" : tex(String.raw`\;=${fmt(k, 4)}`)}${S.id === "minding" ? tex(String.raw`\;=${fmt(k, 3)}`) : ""}${k < -1e-9 ? tex(String.raw`,\quad k=\tfrac{1}{\sqrt{-K}}=${fmt(1 / Math.sqrt(-k), 3)}`) : ""}</div>`;
+    h += `<div>${tex(S.Ktex)}${S.id === "minding" ? "" : tex(String.raw`\;=${fmt(k, 4)}`)}${S.id === "minding" ? tex(String.raw`\;=${fmt(k, 3)}`) : ""}${k < -1e-9 ? tex(String.raw`,\quad k=\tfrac{1}{\sqrt{-K}}=${fmt(1 / Math.sqrt(-k), 3)}`) : ""}</div>`;
   } else {
-    h += `<div class="t1only">The curvature changes from point to point: look at the colours.</div>`;
-    h += `<div class="t3">${tex(S.Ktex)}</div>`;
+    h += `<div>${tex(S.Ktex)}</div>`;
   }
   $("formula").innerHTML = h;
 }
@@ -578,13 +575,6 @@ function setColour(c) {
   document.querySelectorAll("#cmap [data-c]").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === c));
   buildSurface(); compute(true);
 }
-function setTrack(n) {
-  st.track = n; document.body.dataset.track = n;
-  try { localStorage.setItem("lab-track", n); } catch (e) {}
-  document.querySelectorAll(".trackset [data-track]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.track === n));
-  if (n === 1 && st.color === "H") setColour("K");
-  compute(true);
-}
 function updateHint() {
   const t = { inspect: "Click or drag on the surface to move P. Drag the background to turn the surface; scroll to zoom.",
     triangle: "Click to place the corners, then drag them. The sides are geodesics: the straightest paths on the surface.",
@@ -628,24 +618,24 @@ cv.addEventListener("pointerup", ev => {
 /* ---------------- experiments ---------------- */
 const R0 = 1.5;
 const EXPS = [
-  { t: "Three right angles", d: "On a sphere: the north pole and two points of the equator a quarter-turn apart.", tr: 1,
+  { t: "Three right angles", d: "On a sphere: the north pole and two points of the equator a quarter-turn apart.",
     go() { st.values = { R: R0 }; setSurface("sphere", true); st.tri = [[0.1, 1], [0, 0.5], [0.25, 0.5]]; setTool("triangle"); fitCamera("high"); } },
-  { t: "Angle sum below 180°", d: "A triangle on the pseudosphere, the surface of constant negative curvature.", tr: 1,
+  { t: "Angle sum below 180°", d: "A triangle on the pseudosphere, the surface of constant negative curvature.",
     go() { st.values = { a: 1.2 }; setSurface("pseudosphere"); setTool("triangle"); } },
-  { t: "Is the rule the same everywhere?", d: "On a hill: a triangle round the top. Then drag it down onto the slope and compare the angle sum with ∬K dA.", tr: 2,
+  { t: "Is the rule the same everywhere?", d: "On a hill: a triangle round the top. Then drag it down onto the slope and compare the angle sum with ∬K dA.",
     go() { st.values = { h: 1.2, w: 1 }; setSurface("hill"); st.color = "K"; setColour("K"); setTool("triangle"); } },
-  { t: "Carry a vector around", d: "Keep an arrow parallel while walking round the sphere’s right-angled triangle.", tr: 2,
+  { t: "Carry a vector around", d: "Keep an arrow parallel while walking round the sphere’s right-angled triangle.",
     go() { EXPS[0].go(); setTimeout(playTransport, 400); } },
-  { t: "Circles that are too short or too long", d: "Compare a geodesic circle on the sphere with one on the pseudosphere.", tr: 2,
+  { t: "Circles that are too short or too long", d: "Compare a geodesic circle on the sphere with one on the pseudosphere.",
     go() { st.values = { a: 1.2 }; setSurface("pseudosphere"); st.P = [0.05, 0.35]; st.rho = 0.9; setTool("circle"); } },
-  { t: "Same curvature, different shapes", d: "Minding’s surfaces: move c and watch the shape change while every number stays the same.", tr: 3,
+  { t: "Same curvature, different shapes", d: "Minding’s surfaces: move c and watch the shape change while every number stays the same.",
     go() { st.values = { K: -0.5, c: 1 }; setSurface("minding", true); st.P = [0.05, 0.5]; st.tri = DEFAULTS.minding.tri.map(x => x.slice()); setTool("triangle"); } },
-  { t: "Bend a sheet", d: "The cylinder is a rolled-up plane: its triangles still add up to 180°.", tr: 1,
+  { t: "Bend a sheet", d: "The cylinder is a rolled-up plane: its triangles still add up to 180°.",
     go() { st.values = { R: 1 }; setSurface("cylinder"); setTool("triangle"); } }
 ];
 function buildExps() {
-  $("exps").innerHTML = EXPS.map((e, i) => `<li><button type="button" data-e="${i}"><span class="tr">Level ${e.tr} · ${["Look", "Measure", "Formulas"][e.tr - 1]}</span><b>${e.t}</b><span>${e.d}</span></button></li>`).join("");
-  $("exps").querySelectorAll("button").forEach(b => b.onclick = () => { const e = EXPS[+b.dataset.e]; if (st.track < e.tr) setTrack(e.tr); e.go(); view.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+  $("exps").innerHTML = EXPS.map((e, i) => `<li><button type="button" data-e="${i}"><b>${e.t}</b><span>${e.d}</span></button></li>`).join("");
+  $("exps").querySelectorAll("button").forEach(b => b.onclick = () => { EXPS[+b.dataset.e].go(); view.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
 }
 
 /* ---------------- resize and render loop ---------------- */
@@ -668,14 +658,11 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
 
 /* ---------------- start ---------------- */
 scene.background = new THREE.Color(COL.scene);
-document.querySelectorAll(".trackset [data-track]").forEach(b => b.onclick = () => setTrack(+b.dataset.track));
 document.querySelectorAll("#tools [data-tool]").forEach(b => b.onclick = () => setTool(b.dataset.tool));
 document.querySelectorAll("#cmap [data-c]").forEach(b => b.onclick = () => setColour(b.dataset.c));
 document.querySelectorAll("[data-cam]").forEach(b => b.onclick = () => fitCamera(b.dataset.cam));
 $("lyGrid").onchange = e => { st.grid = e.target.checked; if (gridLines) gridLines.visible = st.grid; };
 $("lyAxes").onchange = e => { st.axes = e.target.checked; if (axes) axes.visible = st.axes; };
-document.body.dataset.track = st.track;
-document.querySelectorAll(".trackset [data-track]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.track === st.track));
 document.querySelectorAll("#cmap [data-c]").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === st.color));
 document.querySelectorAll("#tools [data-tool]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tool === st.tool));
 buildSurfaceChips(); buildExps();
@@ -684,4 +671,4 @@ setSurface(st.surf);
 if (window.renderMathInElement) window.renderMathInElement($("theory"), { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }] });
 
 // for checking from the console
-window.__lab = { st, M, get S() { return S; }, get tri() { return triRes; }, get int() { return intRes; }, get circ() { return circRes; }, compute, setSurface, setTool, setTrack, fitCamera, EXPS, render: () => renderer.render(scene, camera) };
+window.__lab = { st, M, get S() { return S; }, get tri() { return triRes; }, get int() { return intRes; }, get circ() { return circRes; }, compute, setSurface, setTool, fitCamera, EXPS, render: () => renderer.render(scene, camera) };
