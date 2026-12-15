@@ -685,8 +685,9 @@ def main():
 
     if a.accept_figures:
         json.dump(lock, open(lock_path, "w"), indent=2, sort_keys=True)
-    # <title>, <link> and <style> at the top of src/page.html belong in <head> (browsers ignore icons in <body>)
-    m = re.match(r"\s*((?:<title>.*?</title>|<link[^>]*>|<style>.*?</style>|\s)*)", page, re.S)
+    # <title>, <link>, <style> and external <script src> at the top of src/page.html belong in <head>
+    # (browsers ignore icons in <body>; theme.js must run before the page is drawn)
+    m = re.match(r"\s*((?:<title>.*?</title>|<link[^>]*>|<style>.*?</style>|<script src=\"[^\"]*\"></script>|\s)*)", page, re.S)
     head_tags, body = m.group(1), page[m.end():]
     head = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'

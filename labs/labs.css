@@ -9,13 +9,20 @@
   --measure:66ch;
 }
 @media (prefers-color-scheme: dark){
-  :root{
+  :root:not([data-theme="light"]){
     --paper:#12161B; --sheet:#171C22; --ink:#E1E5DF; --muted:#9AA3AE; --rule:#2B323B;
     --accent:#86BDBD; --accent-soft:#1E2B2E; --warm:#E0A86E; --warm-soft:#2E2418;
     --scene:#14191E; --surf0:#3A434B;
     color-scheme:dark;
   }
 }
+:root[data-theme="dark"]{
+    --paper:#12161B; --sheet:#171C22; --ink:#E1E5DF; --muted:#9AA3AE; --rule:#2B323B;
+    --accent:#86BDBD; --accent-soft:#1E2B2E; --warm:#E0A86E; --warm-soft:#2E2418;
+    --scene:#14191E; --surf0:#3A434B;
+    color-scheme:dark;
+  }
+
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.6}

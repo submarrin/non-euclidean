@@ -251,3 +251,4 @@ new ResizeObserver(() => { layout(); update(); }).observe($("ckview"));
 buildFigs(); buildExps(); layout(); setFig(st.fig); setK(-1);
 if (window.renderMathInElement) window.renderMathInElement($("theory"), { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }] });
 window.__lab3 = { st, EXPS, setK, setFig };
+new MutationObserver(() => { readColours(); update(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

@@ -47,7 +47,7 @@ function readColours() {
   COL = {
     scene: g("--scene"), ink: g("--ink"), muted: g("--muted"), accent: g("--accent"),
     warm: g("--warm"), surf0: g("--surf0"), rule: g("--rule"),
-    dark: matchMedia("(prefers-color-scheme: dark)").matches
+    dark: (window.neTheme ? window.neTheme.isDark() : matchMedia("(prefers-color-scheme: dark)").matches)
   };
 }
 readColours();
@@ -672,3 +672,4 @@ if (window.renderMathInElement) window.renderMathInElement($("theory"), { delimi
 
 // for checking from the console
 window.__lab = { st, M, get S() { return S; }, get tri() { return triRes; }, get int() { return intRes; }, get circ() { return circRes; }, compute, setSurface, setTool, fitCamera, EXPS, render: () => renderer.render(scene, camera) };
+new MutationObserver(() => { readColours(); scene.background = new THREE.Color(COL.scene); buildSurface(); compute(true); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

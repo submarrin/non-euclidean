@@ -33,7 +33,7 @@ let COL = {};
 function readColours() {
   const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
   COL = { scene: g("--scene"), ink: g("--ink"), muted: g("--muted"), accent: g("--accent"), warm: g("--warm"), rule: g("--rule"), sheet: g("--sheet"),
-    dark: matchMedia("(prefers-color-scheme: dark)").matches };
+    dark: (window.neTheme ? window.neTheme.isDark() : matchMedia("(prefers-color-scheme: dark)").matches) };
 }
 readColours();
 
@@ -464,3 +464,4 @@ views.forEach(layout); resize3D();
 setFig(st.fig);
 if (window.renderMathInElement) window.renderMathInElement($("theory"), { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }] });
 window.__lab2 = { st, EXPS, setFig, redraw };
+new MutationObserver(() => { readColours(); buildFixed(); redraw(true); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
