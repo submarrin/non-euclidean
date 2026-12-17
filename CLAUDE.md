@@ -42,7 +42,7 @@ fallback the page shows a short "being drawn" note. Prefer extending the convert
 - Lab 1 Curvature: `labs/curv-math.js` (mathematics, no drawing: surfaces, curvature, geodesics by RK4,
   shooting, Gauss–Bonnet integral, parallel transport, geodesic circles) and `labs/curvature.js` (three.js
   scene, panel, experiments). Three.js 0.160 and KaTeX from CDNs. No levels: everything is shown to every reader (the thesis's trajectories are not used on the Laboratory page, author 2026-12-15).
-- Each lab is its own page: `labs.html` (Lab 1), `lab2.html` … `lab6.html`; shared styles in `labs/labs.css`;
+- Each lab is its own page: `labs.html` (Lab 1), `lab2.html` … `lab7.html`; shared styles in `labs/labs.css`;
   day/night switch `theme.js` (in every page head, also `src/page.html`).
   When adding a lab, update the rail in every lab page.
 - Lab 2 Four models: `labs/hyp-math.js` (hyperboloid points, conversions to disk/Klein/half-plane, the four distance
@@ -61,7 +61,11 @@ fallback the page shows a short "being drawn" note. Prefer extending the convert
 - Lab 6 Isometries (`labs/mobius.js` maths, `labs/isometries.js` page): PSL(2,R) acting on the half-plane; rotation,
   horocyclic translation, translation along a line, matrix (d = (1+bc)/a), two reflections; classification by |a+d|
   (thesis §3.4 and Trajectory 3, examples T₁ = 4z, T₂ = z+1, T₃ = −1/z); powers T^t for the animation and the orbits.
-- Planned (rail shows them as "soon"): 7 Tessellations, 8 Parallel postulate.
+- Lab 7 Tessellations (`labs/tiling.js` maths, `labs/tessellations.js` page): regular {p,q} built as in the thesis
+  (Corollary "tiling"): the p-gon from 2p triangles OMV, neighbours by exact reflections X ↦ X − 2⟨X,N⟩N on the
+  hyperboloid; condition (p−2)(q−2) > 4, angle 2π/q, area (p−2)π − 2πp/q, R, r, a; Euclidean and Platonic cases
+  explained; drag O / turn to move the tiling; two colours (q even), rings, triangles OMV as a checkerboard.
+- Planned (rail shows it as "soon"): 8 Parallel postulate.
 
 ## Content rules (from the author)
 - Use only material from the thesis files. Citations exactly as in the thesis (biblatex alphabetic labels).
