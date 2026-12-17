@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="theme.js"></script>
+<title>Laboratory · Isometries</title>
+<meta name="description" content="The motions of the Lobachevsky plane as Möbius maps of the half-plane: rotations, horocyclic translations and translations along a line, told apart by the trace; orbits; every motion as two reflections.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<link rel="stylesheet" href="labs/labs.css">
+</head>
+<body>
+<header class="masthead">
+  <div>
+    <a class="back" href="./">← Non-Euclidean Geometry in the Italian Liceo</a>
+    <h1>Laboratory</h1>
+    <p>Experiments to turn, drag and measure. Every number is computed live from the figure.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Labs"><div class="tabs-inner">
+  <a class="tab" href="labs.html"><span class="num">1</span><span>Curvature</span></a>
+  <a class="tab" href="lab2.html"><span class="num">2</span><span>Four models</span></a>
+  <a class="tab" href="lab3.html"><span class="num">3</span><span>Conics</span></a>
+  <a class="tab" href="lab4.html"><span class="num">4</span><span>Parallels</span></a>
+  <a class="tab" href="lab5.html"><span class="num">5</span><span>Triangles</span></a>
+  <a class="tab" aria-current="page" href="lab6.html"><span class="num">6</span><span>Isometries</span></a>
+  <span class="tab soon"><span class="num">7</span><span>Tessellations</span></span>
+  <span class="tab soon"><span class="num">8</span><span>Parallel postulate</span></span>
+</div></nav>
+
+<main class="lab" id="lab6">
+  <div class="stage">
+    <div class="mview wide">
+      <canvas id="hv"></canvas>
+      <div class="viewbar"><div class="seg" role="group" aria-label="Model" id="models">
+        <button type="button" data-m="uhp">Half-plane</button>
+        <button type="button" data-m="disk">Poincaré disk</button>
+        <button type="button" data-m="klein">Klein disk</button>
+      </div></div>
+    </div>
+    <p class="hint" style="position:static;margin:.5rem 0 0" id="hint"></p>
+  </div>
+
+  <aside class="panel" aria-label="Controls">
+    <div class="card">
+      <p class="intro">The motions of the Lobachevsky plane are the maps T(z) = (az + b)/(cz + d) of the half-plane, with real a, b, c, d and ad − bc = 1. Each one is a rotation, a horocyclic translation or a translation along a line, and the trace a + d tells which. Choose a motion and watch it move the flag F.</p>
+    </div>
+    <div class="card">
+      <h3>Isometry</h3>
+      <div class="chips" id="modes"></div>
+      <div class="sliders" id="params"></div>
+      <div class="btns" id="extra"></div>
+      <div class="sliders"><div class="slider"><label for="slT">move by T<sup>t</sup>, t</label><input id="slT" type="range" min="0" max="1" step="0.005" value="1"><output id="outT"></output></div></div>
+      <div class="btns"><button class="btn primary" type="button" id="play">Play</button></div>
+      <div class="checks">
+        <label><input type="checkbox" id="optOrbit" checked> Orbits</label>
+        <label><input type="checkbox" id="optIter" checked> T²(F), T³(F), …</label>
+        <label><input type="checkbox" id="optGrid" checked> Polar grid</label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Measurements</h3>
+      <div id="readout"></div>
+    </div>
+    <div class="card">
+      <h3>Experiments <small>click to set up</small></h3>
+      <ul class="exps" id="exps"></ul>
+    </div>
+  </aside>
+</main>
+
+<section class="theory" id="theory">
+  <div class="book">
+    <h2>The ideas behind the experiments</h2>
+    <details open>
+      <summary>Möbius maps are the motions of the half-plane</summary>
+      <p>The orientation-preserving isometries of the upper half-plane $\mathbb H$ are exactly the maps
+      $$T(z) = \frac{az+b}{cz+d}, \qquad a,b,c,d\in\mathbb R,\quad ad-bc = 1,$$
+      and the matrices $\pm\begin{pmatrix}a&b\\c&d\end{pmatrix}$ give the same map: the group is $\mathrm{PSL}(2,\mathbb R)$. Composing two motions multiplies their matrices. Klein's Erlangen Programme (1872) describes a geometry by such a group: what the group preserves is what the geometry studies.</p>
+    </details>
+    <details>
+      <summary>Three kinds of motion, told apart by the trace</summary>
+      <p>For $T\ne\mathrm{id}$ look at $|\operatorname{tr} T| = |a+d|$:</p>
+      <p><b>Elliptic</b>, $|a+d|<2$: one fixed point inside $\mathbb H$; $T$ is a rotation about it, by the angle $\theta$ with $|a+d| = 2\cos(\theta/2)$. The orbits are circles about the fixed point.</p>
+      <p><b>Parabolic</b>, $|a+d|=2$: one fixed point on the boundary; $T$ slides the plane along the horocycles centred there. For $T(z) = z+1$ the fixed point is $\infty$ and the horocycles are horizontal lines.</p>
+      <p><b>Hyperbolic</b>, $|a+d|>2$: two fixed points on the boundary; $T$ translates along the line joining them, its <em>axis</em>, by the length $\ell$ with $|a+d| = 2\cosh(\ell/2)$. The orbits off the axis are equidistant curves, not lines. For $T(z)=4z$ the axis is the imaginary axis and $\ell = \ln 4$.</p>
+    </details>
+    <details>
+      <summary>Every motion is two reflections</summary>
+      <p>The reflection in a line of $\mathbb H$ reverses orientation: in the line $\mathrm{Re}\,z = a$ it is $z\mapsto 2a-\bar z$, in the semicircle of centre $c$ and radius $r$ it is $z\mapsto c + r^2/(\bar z - c)$. Two reflections give a motion, and how the two lines lie decides its kind (compare Lab 4): lines that meet at the angle $\varphi$ give a rotation by $2\varphi$ about their common point; limiting parallel lines give a parabolic motion about their common end; diverging lines at distance $\delta$ give a translation by $2\delta$ along their common perpendicular.</p>
+    </details>
+    <details>
+      <summary>Moving a little: the powers T<sup>t</sup></summary>
+      <p>Every motion lies on a path of motions $T^t$ from the identity ($t=0$) to $T$ ($t=1$): rotations by $t\theta$, translations by $t\ell$, horocyclic slides by $t$ times the shift. The slider and the Play button move the flag along this path; the orbits are the curves traced by single points.</p>
+    </details>
+  </div>
+</section>
+<footer><a href="./">Back to the thesis chapters</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script type="module" src="labs/isometries.js"></script>
+</body>
+</html>

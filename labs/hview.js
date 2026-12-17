@@ -101,7 +101,7 @@ export function makeView(canvas, opts) {
   function fit() {
     if (V.model !== "uhp" || !V.scene) return;
     let span = 2.2;
-    (V.scene.points || []).forEach(p => { const w = H.toUHP(p.X); span = Math.max(span, 1.15 * Math.abs(w[0]), 1.15 * w[1] / 1.5); });
+    (V.scene.points || []).forEach(p => { const w = H.toUHP(p.X); span = Math.max(span, 1.15 * Math.abs(w[0]), 1.7 * w[1] / 1.5); });
     V.span = Math.min(span, 40);
   }
   V.refit = () => { const old = V.span; fit(); if (Math.abs(old - V.span) > 1e-9) layout(); V.draw(); };

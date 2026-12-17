@@ -42,7 +42,7 @@ fallback the page shows a short "being drawn" note. Prefer extending the convert
 - Lab 1 Curvature: `labs/curv-math.js` (mathematics, no drawing: surfaces, curvature, geodesics by RK4,
   shooting, Gauss–Bonnet integral, parallel transport, geodesic circles) and `labs/curvature.js` (three.js
   scene, panel, experiments). Three.js 0.160 and KaTeX from CDNs. No levels: everything is shown to every reader (the thesis's trajectories are not used on the Laboratory page, author 2026-12-15).
-- Each lab is its own page: `labs.html` (Lab 1), `lab2.html` … `lab5.html`; shared styles in `labs/labs.css`;
+- Each lab is its own page: `labs.html` (Lab 1), `lab2.html` … `lab6.html`; shared styles in `labs/labs.css`;
   day/night switch `theme.js` (in every page head, also `src/page.html`).
   When adding a lab, update the rail in every lab page.
 - Lab 2 Four models: `labs/hyp-math.js` (hyperboloid points, conversions to disk/Klein/half-plane, the four distance
@@ -58,7 +58,10 @@ fallback the page shows a short "being drawn" note. Prefer extending the convert
   Π(d) = 2 arctan e^{−d/k} with its graph, a third line m at angle θ (meets / limiting / diverging with common perpendicular).
 - Lab 5 Triangles (`labs/triangles.js`): free triangle (size, split for additivity of the defect), right triangle
   (cosh c = cosh a cosh b), triangle from its angles, ideal triangle, Saccheri ABCD (thesis lettering), Lambert (cos φ = sinh a sinh b).
-- Planned (rail shows them as "soon"): 6 Isometries, 7 Tessellations, 8 Parallel postulate.
+- Lab 6 Isometries (`labs/mobius.js` maths, `labs/isometries.js` page): PSL(2,R) acting on the half-plane; rotation,
+  horocyclic translation, translation along a line, matrix (d = (1+bc)/a), two reflections; classification by |a+d|
+  (thesis §3.4 and Trajectory 3, examples T₁ = 4z, T₂ = z+1, T₃ = −1/z); powers T^t for the animation and the orbits.
+- Planned (rail shows them as "soon"): 7 Tessellations, 8 Parallel postulate.
 
 ## Content rules (from the author)
 - Use only material from the thesis files. Citations exactly as in the thesis (biblatex alphabetic labels).
