@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="theme.js"></script>
+<title>Laboratory · The parallel postulate</title>
+<meta name="description" content="Playfair's axiom, the angle sum of 180°, Wallis's similar triangles, rectangles and Euclid's fifth postulate, tested side by side in Euclid's plane and in the Lobachevsky plane.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<link rel="stylesheet" href="labs/labs.css">
+</head>
+<body>
+<header class="masthead">
+  <div>
+    <a class="back" href="./">← Non-Euclidean Geometry in the Italian Liceo</a>
+    <h1>Laboratory</h1>
+    <p>Experiments to turn, drag and measure. Every number is computed live from the figure.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Labs"><div class="tabs-inner">
+  <a class="tab" href="labs.html"><span class="num">1</span><span>Curvature</span></a>
+  <a class="tab" href="lab2.html"><span class="num">2</span><span>Four models</span></a>
+  <a class="tab" href="lab3.html"><span class="num">3</span><span>Conics</span></a>
+  <a class="tab" href="lab4.html"><span class="num">4</span><span>Parallels</span></a>
+  <a class="tab" href="lab5.html"><span class="num">5</span><span>Triangles</span></a>
+  <a class="tab" href="lab6.html"><span class="num">6</span><span>Isometries</span></a>
+  <a class="tab" href="lab7.html"><span class="num">7</span><span>Tessellations</span></a>
+  <a class="tab" aria-current="page" href="lab8.html"><span class="num">8</span><span>Parallel postulate</span></a>
+</div></nav>
+
+<main class="lab" id="lab8">
+  <div class="stage">
+    <div class="views">
+      <div class="mview"><canvas id="ev"></canvas><div class="cap"><b>Euclid's plane</b></div></div>
+      <div class="mview"><canvas id="hv"></canvas>
+        <div class="viewbar" style="left:auto;right:.6rem"><div class="seg" role="group" aria-label="Model" id="models">
+          <button type="button" data-m="disk">Disk</button><button type="button" data-m="klein">Klein</button><button type="button" data-m="uhp">ℍ</button>
+        </div></div>
+        <div class="cap"><b>Lobachevsky plane</b></div></div>
+    </div>
+    <p class="hint" style="position:static;margin:.5rem 0 0" id="hint"></p>
+  </div>
+
+  <aside class="panel" aria-label="Controls">
+    <div class="card">
+      <p class="intro">In absolute geometry, the geometry without any parallel postulate, the statements below are all equivalent: assume one, and you can prove the others. Each is tested here in Euclid's plane and in the Lobachevsky plane, with the same numbers.</p>
+    </div>
+    <div class="card">
+      <h3>Statement</h3>
+      <div class="chips" id="stmts"></div>
+      <p class="says" id="stmtText" style="margin:.6rem 0 0"></p>
+      <div class="sliders" id="params"></div>
+    </div>
+    <div class="card">
+      <h3>What happens</h3>
+      <div id="readout"></div>
+    </div>
+    <div class="card">
+      <h3>All together</h3>
+      <div id="summary"></div>
+    </div>
+    <div class="card">
+      <h3>Experiments <small>click to set up</small></h3>
+      <ul class="exps" id="exps"></ul>
+    </div>
+  </aside>
+</main>
+
+<section class="theory" id="theory">
+  <div class="book">
+    <h2>The ideas behind the experiments</h2>
+    <details open>
+      <summary>Four forms of one assumption</summary>
+      <p>Within absolute geometry (Hilbert's axiom groups I–IV), the following statements are equivalent:</p>
+      <p><b>(P1) Playfair's axiom:</b> through a point not on a line there is exactly one parallel.<br>
+      <b>(P2)</b> Every triangle has angle sum exactly $180^\circ$.<br>
+      <b>(P3) Wallis's postulate:</b> for any triangle and any segment there is a similar triangle with that segment as a side.<br>
+      <b>(P4)</b> There is a quadrilateral with four right angles.</p>
+      <p>The thesis proves the cycle (P1) ⇒ (P2) ⇒ (P4) ⇒ (P1) and (P1) ⇔ (P3), following Greenberg. Euclid's fifth postulate (if a transversal makes interior angles on one side with sum less than two right angles, the two lines meet on that side) is equivalent to (P1) as well.</p>
+    </details>
+    <details>
+      <summary>Dropping one drops all</summary>
+      <p>So Playfair's axiom, the $180^\circ$ rule, Wallis's similar triangles and the existence of rectangles are four forms of the same assumption. If Playfair's axiom fails for one point and one line, it fails for all, and the geometry is hyperbolic: there are infinitely many parallels through every point, every triangle has angle sum less than $180^\circ$, similar triangles of different sizes do not exist, and no quadrilateral has four right angles. The right-hand picture shows each of these at once.</p>
+    </details>
+    <details>
+      <summary>Why the proofs of the parallel postulate failed</summary>
+      <p>For over two thousand years mathematicians tried to prove the fifth postulate from the other axioms (Chapter 2). A proof of this kind that assumes one of the equivalents above only shows that one form of the postulate implies another. Wallis, for example, assumed that similar triangles of any size exist: his argument is the step (P3) ⇒ (P1) of the proof. The Lobachevsky plane, where all the forms fail together while every other axiom holds, shows that no proof can exist.</p>
+    </details>
+  </div>
+</section>
+<footer><a href="./">Back to the thesis chapters</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script type="module" src="labs/postulate.js"></script>
+</body>
+</html>

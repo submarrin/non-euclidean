@@ -42,7 +42,7 @@ fallback the page shows a short "being drawn" note. Prefer extending the convert
 - Lab 1 Curvature: `labs/curv-math.js` (mathematics, no drawing: surfaces, curvature, geodesics by RK4,
   shooting, Gauss–Bonnet integral, parallel transport, geodesic circles) and `labs/curvature.js` (three.js
   scene, panel, experiments). Three.js 0.160 and KaTeX from CDNs. No levels: everything is shown to every reader (the thesis's trajectories are not used on the Laboratory page, author 2026-12-15).
-- Each lab is its own page: `labs.html` (Lab 1), `lab2.html` … `lab7.html`; shared styles in `labs/labs.css`;
+- Each lab is its own page: `labs.html` (Lab 1), `lab2.html` … `lab8.html`; shared styles in `labs/labs.css`;
   day/night switch `theme.js` (in every page head, also `src/page.html`).
   When adding a lab, update the rail in every lab page.
 - Lab 2 Four models: `labs/hyp-math.js` (hyperboloid points, conversions to disk/Klein/half-plane, the four distance
@@ -65,7 +65,10 @@ fallback the page shows a short "being drawn" note. Prefer extending the convert
   (Corollary "tiling"): the p-gon from 2p triangles OMV, neighbours by exact reflections X ↦ X − 2⟨X,N⟩N on the
   hyperboloid; condition (p−2)(q−2) > 4, angle 2π/q, area (p−2)π − 2πp/q, R, r, a; Euclidean and Platonic cases
   explained; drag O / turn to move the tiling; two colours (q even), rings, triangles OMV as a checkerboard.
-- Planned (rail shows it as "soon"): 8 Parallel postulate.
+- Lab 8 Parallel postulate (`labs/postulate.js`, uses `hview.js` and `hyp-math.js`): the equivalents of thesis §3.1.3
+  (Playfair P1, angle sum P2, Wallis P3, rectangles P4) and Euclid's fifth, each drawn twice with the same numbers:
+  Euclid's plane (plain canvas) and the Lobachevsky plane; summary table. History on the page only as in the thesis
+  (attempted proofs, ch. 2; Wallis's argument as (P3) ⇒ (P1), ch. 3).
 
 ## Content rules (from the author)
 - Use only material from the thesis files. Citations exactly as in the thesis (biblatex alphabetic labels).
