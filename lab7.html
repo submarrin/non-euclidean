@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="theme.js"></script>
+<title>Laboratory · Tessellations</title>
+<meta name="description" content="Regular {p,q} tessellations of the Lobachevsky plane: the Gauss–Bonnet condition 1/p + 1/q < 1/2, the tiling built from the triangle OMV by reflections, the sizes of a tile, and moving the tiling by isometries.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<link rel="stylesheet" href="labs/labs.css">
+</head>
+<body>
+<header class="masthead">
+  <div>
+    <a class="back" href="./">← Non-Euclidean Geometry in the Italian Liceo</a>
+    <h1>Laboratory</h1>
+    <p>Experiments to turn, drag and measure. Every number is computed live from the figure.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Labs"><div class="tabs-inner">
+  <a class="tab" href="labs.html"><span class="num">1</span><span>Curvature</span></a>
+  <a class="tab" href="lab2.html"><span class="num">2</span><span>Four models</span></a>
+  <a class="tab" href="lab3.html"><span class="num">3</span><span>Conics</span></a>
+  <a class="tab" href="lab4.html"><span class="num">4</span><span>Parallels</span></a>
+  <a class="tab" href="lab5.html"><span class="num">5</span><span>Triangles</span></a>
+  <a class="tab" href="lab6.html"><span class="num">6</span><span>Isometries</span></a>
+  <a class="tab" aria-current="page" href="lab7.html"><span class="num">7</span><span>Tessellations</span></a>
+  <a class="tab" href="lab8.html"><span class="num">8</span><span>Parallel postulate</span></a>
+</div></nav>
+
+<main class="lab" id="lab7">
+  <div class="stage">
+    <div class="mview wide" style="position:relative">
+      <canvas id="hv"></canvas>
+      <div class="viewbar"><div class="seg" role="group" aria-label="Model" id="models">
+        <button type="button" data-m="disk">Poincaré disk</button>
+        <button type="button" data-m="klein">Klein disk</button>
+        <button type="button" data-m="uhp">Half-plane</button>
+      </div></div>
+      <div class="warn" id="warn" hidden style="top:auto;bottom:.8rem"></div>
+    </div>
+    <p class="hint" style="position:static;margin:.5rem 0 0" id="hint">Drag O, the centre of the first tile, to move the whole tiling. Change p and q in the panel.</p>
+  </div>
+
+  <aside class="panel" aria-label="Controls">
+    <div class="card">
+      <p class="intro">A regular tessellation {p, q} covers the plane with regular p-gons, q of them at every vertex. In Euclid's plane only {4,4}, {3,6} and {6,3} exist. In the Lobachevsky plane there are infinitely many: one for every p and q with 1/p + 1/q &lt; 1/2.</p>
+    </div>
+    <div class="card">
+      <h3>Tessellation {p, q}</h3>
+      <div class="sliders" style="margin-top:0">
+        <div class="slider"><label for="slP">p (sides of a tile)</label><input id="slP" type="range" min="3" max="12" step="1" value="7"><output id="outP"></output></div>
+        <div class="slider"><label for="slQ">q (tiles at a vertex)</label><input id="slQ" type="range" min="3" max="12" step="1" value="3"><output id="outQ"></output></div>
+        <div class="slider"><label for="slR">turn</label><input id="slR" type="range" min="0" max="360" step="1" value="0"><output id="outR"></output></div>
+        <div class="slider"><label for="slD">how far to draw</label><input id="slD" type="range" min="3" max="8" step="0.1" value="6.5"><output id="outD"></output></div>
+      </div>
+      <div class="seg" role="group" aria-label="Colours" id="cols" style="margin-top:.6rem">
+        <button type="button" data-c="two">Two colours</button>
+        <button type="button" data-c="rings">Rings</button>
+        <button type="button" data-c="none">Lines only</button>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="optTri"> Triangles OMV</label>
+        <label><input type="checkbox" id="optGrid"> Polar grid</label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Measurements</h3>
+      <div id="readout"></div>
+    </div>
+    <div class="card">
+      <h3>Experiments <small>click to set up</small></h3>
+      <ul class="exps" id="exps"></ul>
+    </div>
+  </aside>
+</main>
+
+<section class="theory" id="theory">
+  <div class="book">
+    <h2>The ideas behind the experiments</h2>
+    <details open>
+      <summary>When does {p, q} exist?</summary>
+      <p>If $q$ regular $p$-gons meet at each vertex, the interior angle of each is $2\pi/q$. By Gauss–Bonnet (with $k=1$) the area of a $p$-gon with these angles is
+      $$\operatorname{Area} = (p-2)\pi - p\cdot\frac{2\pi}{q},$$
+      and it must be positive: $(p-2) > 2p/q$, that is $(p-2)(q-2) > 4$, that is
+      $$\frac1p + \frac1q < \frac12 .$$
+      When the sum is exactly $\tfrac12$ the polygons are Euclidean: $\{4,4\}$, $\{3,6\}$, $\{6,3\}$. When it is larger they live on the sphere and give the five Platonic solids $\{3,3\}$, $\{4,3\}$, $\{3,4\}$, $\{5,3\}$, $\{3,5\}$.</p>
+    </details>
+    <details>
+      <summary>Building the tiling from one triangle</summary>
+      <p>Conversely, if $1/p+1/q<1/2$ then $\pi/p+\pi/q+\pi/2<\pi$, so there is a triangle $OMV$ with angles $\pi/p$ at $O$, $\pi/2$ at $M$ and $\pi/q$ at $V$. The reflections in its sides generate a group, and the images of the triangle cover the plane without overlapping (Poincaré's theorem). The $2p$ images around $O$ form a regular $p$-gon, $q$ of these polygons meet at every image of $V$, and they tile the plane. With “Triangles OMV” on, the lab shows this construction in two colours: neighbouring triangles are mirror images of each other.</p>
+    </details>
+    <details>
+      <summary>The sizes of a tile</summary>
+      <p>In the triangle $OMV$ the hyperbolic trigonometry of Lab 5 gives
+      $$\cosh OV = \cot\frac{\pi}{p}\cot\frac{\pi}{q},\qquad \cosh OM = \frac{\cos(\pi/q)}{\sin(\pi/p)},\qquad \cosh MV = \frac{\cos(\pi/p)}{\sin(\pi/q)},$$
+      so the circumradius is $R = OV$, the inradius $r = OM$ and the side $a = 2\,MV$. The size of the tiles is fixed by $p$ and $q$: in the Lobachevsky plane there are no similar figures of different sizes.</p>
+    </details>
+    <details>
+      <summary>Why the tiles seem to shrink</summary>
+      <p>All the tiles are congruent: an isometry carries any one of them onto any other. In the Poincaré disk they look smaller and smaller towards the boundary only because the disk shrinks distances there. Drag $O$ towards the edge, or turn the tiling: the tiles change places, the tiling does not change.</p>
+    </details>
+  </div>
+</section>
+<footer><a href="./">Back to the thesis chapters</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script type="module" src="labs/tessellations.js"></script>
+</body>
+</html>

@@ -129,3 +129,67 @@ export function diskMove(a, b) {
   const M = z => C.div(C.add(z, b), C.add([1, 0], C.mul(C.conj(b), z)));
   return z => M(Minv(z));
 }
+
+/* ---------- lines as planes through the origin (Labs 4 and 5) ---------- */
+/* Minkowski cross product: orthogonal (in the Minkowski sense) to a and b */
+export function mcross(a, b) {
+  const c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  return [c[0], c[1], -c[2]];
+}
+const mnorm = v => Math.sqrt(Math.abs(mink(v, v)));
+const scale3 = (v, s) => [v[0] * s, v[1] * s, v[2] * s];
+/* unit spacelike normal of the line through X and Y */
+export const lineNormal = (X, Y) => scale3(mcross(X, Y), 1 / mnorm(mcross(X, Y)));
+/* normal of the line through X towards the ideal point at angle xi */
+export const lineNormalIdeal = (X, xi) => { const N = mcross(X, [Math.cos(xi), Math.sin(xi), 1]); return scale3(N, 1 / mnorm(N)); };
+/* the point of the hyperboloid on a timelike vector */
+export const toL = v => { const n = mnorm(v), s = v[2] < 0 ? -1 : 1; return [s * v[0] / n, s * v[1] / n, s * v[2] / n]; };
+/* foot of the perpendicular from P to the line with normal N, and the distance */
+export function foot(P, N) {
+  const m = mink(P, N);
+  return { F: toL([P[0] - m * N[0], P[1] - m * N[1], P[2] - m * N[2]]), d: Math.asinh(Math.abs(m)), side: Math.sign(m) };
+}
+/* the two ideal ends of the line with normal N, as angles on the boundary of the disk */
+export function idealEnds(N) {
+  // null vectors v with mink(v, N) = 0: v = (cos a, sin a, 1) with N0 cos a + N1 sin a = N2
+  const r = Math.hypot(N[0], N[1]), phi = Math.atan2(N[1], N[0]), c = Math.max(-1, Math.min(1, N[2] / r));
+  return [phi + Math.acos(c), phi - Math.acos(c)];
+}
+/* the line with normal N as points, centred at its point closest to the origin */
+export function lineFromNormal(N, S, n) {
+  const O = [0, 0, 1], { F } = foot(O, N);
+  const V = mcross(N, F), Vn = scale3(V, 1 / mnorm(V));
+  S = S || 9; n = n || 360; const out = [];
+  for (let i = 0; i <= n; i++) { const s = -S + 2 * S * i / n; out.push(lc(F, Math.cosh(s), Vn, Math.sinh(s))); }
+  return out;
+}
+/* exponential map: the point at distance r from X in the unit tangent direction u */
+export const expMap = (X, u, r) => lc(X, Math.cosh(r), u, Math.sinh(r));
+/* unit tangent at X towards the ideal point at angle xi */
+export function tangentToIdeal(X, xi) {
+  const Nn = [Math.cos(xi), Math.sin(xi), 1], v = lc(Nn, 1, X, mink(X, Nn));
+  return scale3(v, 1 / mnorm(v));
+}
+/* rotate the unit tangent u at X by angle a (positive towards n = mcross(X, u)) */
+export function rotateTangent(X, u, a) {
+  const n = mcross(X, u), nn = scale3(n, 1 / mnorm(n));
+  return lc(u, Math.cos(a), nn, Math.sin(a));
+}
+/* how two lines (normals N1, N2) lie: crossing at an angle, limiting parallel, or ultraparallel at a distance */
+export function relation(N1, N2) {
+  const c = Math.abs(mink(N1, N2));
+  if (c < 1 - 1e-9) return { kind: "meet", angle: Math.acos(c), X: toL(mcross(N1, N2)) };
+  if (c <= 1 + 1e-9) return { kind: "limiting" };
+  const M = mcross(N1, N2), Mn = scale3(M, 1 / mnorm(M));            // normal of the common perpendicular
+  const F1 = toL(mcross(Mn, N1)), F2 = toL(mcross(Mn, N2));
+  return { kind: "ultra", dist: Math.acosh(c), F1, F2 };
+}
+/* centroid of points of L (normalised sum) */
+export const centroid = pts => toL(pts.reduce((s, X) => [s[0] + X[0], s[1] + X[1], s[2] + X[2]], [0, 0, 0]));
+/* move X along the geodesic from G so that its distance from G is multiplied by f */
+export function scaleFrom(G, X, f) {
+  const d = distL(G, X); if (d < 1e-12) return X;
+  return expMap(G, tangentTo(G, X), d * f);
+}
+/* angle of parallelism for distance d with Lobachevsky constant k */
+export const Pi = (d, k) => 2 * Math.atan(Math.exp(-d / (k || 1)));

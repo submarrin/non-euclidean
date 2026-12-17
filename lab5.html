@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="theme.js"></script>
+<title>Laboratory · Triangles</title>
+<meta name="description" content="Triangles of the Lobachevsky plane: angle sum, defect and area, hyperbolic trigonometry and Pythagoras, triangles fixed by their angles, the ideal triangle, Saccheri and Lambert quadrilaterals.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<link rel="stylesheet" href="labs/labs.css">
+</head>
+<body>
+<header class="masthead">
+  <div>
+    <a class="back" href="./">← Non-Euclidean Geometry in the Italian Liceo</a>
+    <h1>Laboratory</h1>
+    <p>Experiments to turn, drag and measure. Every number is computed live from the figure.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Labs"><div class="tabs-inner">
+  <a class="tab" href="labs.html"><span class="num">1</span><span>Curvature</span></a>
+  <a class="tab" href="lab2.html"><span class="num">2</span><span>Four models</span></a>
+  <a class="tab" href="lab3.html"><span class="num">3</span><span>Conics</span></a>
+  <a class="tab" href="lab4.html"><span class="num">4</span><span>Parallels</span></a>
+  <a class="tab" aria-current="page" href="lab5.html"><span class="num">5</span><span>Triangles</span></a>
+  <a class="tab" href="lab6.html"><span class="num">6</span><span>Isometries</span></a>
+  <a class="tab" href="lab7.html"><span class="num">7</span><span>Tessellations</span></a>
+  <a class="tab" href="lab8.html"><span class="num">8</span><span>Parallel postulate</span></a>
+</div></nav>
+
+<main class="lab" id="lab5">
+  <div class="stage">
+    <div class="mview wide">
+      <canvas id="hv"></canvas>
+      <div class="viewbar"><div class="seg" role="group" aria-label="Model" id="models">
+        <button type="button" data-m="disk">Poincaré disk</button>
+        <button type="button" data-m="klein">Klein disk</button>
+        <button type="button" data-m="uhp">Half-plane</button>
+      </div></div>
+    </div>
+    <p class="hint" style="position:static;margin:.5rem 0 0" id="hint"></p>
+  </div>
+
+  <aside class="panel" aria-label="Controls">
+    <div class="card">
+      <p class="intro">In the Lobachevsky plane every triangle has an angle sum below 180°, and what is missing, the defect, is its area divided by k². Large triangles have small angles, the angles alone fix the triangle, and the Pythagorean theorem takes a new form.</p>
+    </div>
+    <div class="card">
+      <h3>Figure</h3>
+      <div class="chips" id="modes"></div>
+      <div class="sliders" id="params"></div>
+      <div class="sliders"><div class="slider"><label for="slK">constant k</label><input id="slK" type="range" min="0.3" max="3" step="0.05" value="1"><output id="outK"></output></div></div>
+      <div class="checks"><label><input type="checkbox" id="optGrid" checked> Polar grid</label></div>
+    </div>
+    <div class="card">
+      <h3>Measurements</h3>
+      <div id="readout"></div>
+    </div>
+    <div class="card">
+      <h3>Experiments <small>click to set up</small></h3>
+      <ul class="exps" id="exps"></ul>
+    </div>
+  </aside>
+</main>
+
+<section class="theory" id="theory">
+  <div class="book">
+    <h2>The ideas behind the experiments</h2>
+    <details open>
+      <summary>Defect and area</summary>
+      <p>The <em>defect</em> of a triangle is $\delta(\triangle ABC) = 180^\circ - (A+B+C)$. In absolute geometry it is never negative (Saccheri–Legendre), and it is additive: if a segment from $A$ to a point $D$ of $BC$ cuts the triangle in two, then $\delta(ABC) = \delta(ABD) + \delta(ADC)$. In the Lobachevsky plane it is positive for every triangle, and with curvature $K=-1/k^2$
+      $$\operatorname{Area}(\triangle ABC) = k^2\,\delta(\triangle ABC).$$
+      The area of a triangle is therefore less than $\pi k^2$, however long its sides. The <em>ideal triangle</em>, whose three vertices are on the boundary, has all three angles equal to $0$ and area exactly $\pi k^2$.</p>
+    </details>
+    <details>
+      <summary>Hyperbolic trigonometry</summary>
+      <p>For a triangle with sides $a, b, c$ opposite the angles $A, B, C$ (with $k=1$; for general $k$ read $a/k$, $b/k$, $c/k$):
+      $$\cosh a = \cosh b\cosh c - \sinh b\sinh c\cos A, \qquad \cos A = -\cos B\cos C + \sin B\sin C\cosh a .$$
+      The second law has no Euclidean counterpart: it computes the sides from the three angles, so two triangles with the same angles are congruent. There are no similar triangles of different sizes. For a right angle at $C$ the first law becomes the hyperbolic Pythagorean theorem $\cosh c = \cosh a\cosh b$. For small sides, $\cosh x \approx 1 + x^2/2$ turns it into $c^2 \approx a^2 + b^2$.</p>
+    </details>
+    <details>
+      <summary>Saccheri and Lambert quadrilaterals</summary>
+      <p>A Saccheri quadrilateral $ABCD$ has right angles at $A$ and $B$ and equal legs $AD = BC$; $DC$ is the summit. Saccheri (1733) showed that the summit angles are equal and considered three hypotheses: right, obtuse or acute. In Euclid's plane they are right; in the Lobachevsky plane they are acute, and the summit is longer than the base. A Lambert quadrilateral has three right angles; in the Lobachevsky plane its fourth angle $\varphi$ is acute, with
+      $$\cos\varphi = \sinh\frac{a}{k}\,\sinh\frac{b}{k}$$
+      for the two sides $a, b$ adjacent to the right angle opposite $\varphi$. When $\sinh(a/k)\sinh(b/k) \ge 1$ the two perpendiculars never meet, and there is no such quadrilateral.</p>
+    </details>
+  </div>
+</section>
+<footer><a href="./">Back to the thesis chapters</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script type="module" src="labs/triangles.js"></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="theme.js"></script>
+<title>Laboratory · Parallels</title>
+<meta name="description" content="Through a point outside a line: the two limiting parallels, the angle of parallelism and Lobachevsky's formula, diverging lines and their common perpendicular, in the Poincaré disk, the Klein disk and the half-plane.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<link rel="stylesheet" href="labs/labs.css">
+</head>
+<body>
+<header class="masthead">
+  <div>
+    <a class="back" href="./">← Non-Euclidean Geometry in the Italian Liceo</a>
+    <h1>Laboratory</h1>
+    <p>Experiments to turn, drag and measure. Every number is computed live from the figure.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Labs"><div class="tabs-inner">
+  <a class="tab" href="labs.html"><span class="num">1</span><span>Curvature</span></a>
+  <a class="tab" href="lab2.html"><span class="num">2</span><span>Four models</span></a>
+  <a class="tab" href="lab3.html"><span class="num">3</span><span>Conics</span></a>
+  <a class="tab" aria-current="page" href="lab4.html"><span class="num">4</span><span>Parallels</span></a>
+  <a class="tab" href="lab5.html"><span class="num">5</span><span>Triangles</span></a>
+  <a class="tab" href="lab6.html"><span class="num">6</span><span>Isometries</span></a>
+  <a class="tab" href="lab7.html"><span class="num">7</span><span>Tessellations</span></a>
+  <a class="tab" href="lab8.html"><span class="num">8</span><span>Parallel postulate</span></a>
+</div></nav>
+
+<main class="lab" id="lab4">
+  <div class="stage">
+    <div class="mview wide">
+      <canvas id="hv"></canvas>
+      <div class="viewbar"><div class="seg" role="group" aria-label="Model" id="models">
+        <button type="button" data-m="disk">Poincaré disk</button>
+        <button type="button" data-m="klein">Klein disk</button>
+        <button type="button" data-m="uhp">Half-plane</button>
+      </div></div>
+    </div>
+    <p class="hint" style="position:static;margin:.5rem 0 0" id="hint">Drag P, or drag the two ends Ω₁, Ω₂ of the line ℓ along the boundary.</p>
+  </div>
+
+  <aside class="panel" aria-label="Controls">
+    <div class="card">
+      <p class="intro">Through a point P outside a line ℓ, Euclid allows exactly one line that does not meet ℓ. In the Lobachevsky plane there are infinitely many. The two boundary ones, the <em>limiting parallels</em>, make the angle Π(d) with the perpendicular PF, and Π(d) depends only on the distance d = PF.</p>
+    </div>
+    <div class="card">
+      <h3>A third line m through P</h3>
+      <div class="sliders" style="margin-top:0">
+        <div class="slider"><label for="slT">angle θ with PF</label><input id="slT" type="range" min="1" max="179" step="0.1" value="60"><output id="outT"></output></div>
+        <div class="slider"><label for="slK">constant k</label><input id="slK" type="range" min="0.3" max="3" step="0.05" value="1"><output id="outK"></output></div>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="optFan"> All lines that miss ℓ</label>
+        <label><input type="checkbox" id="optGap"> Gap between p and ℓ</label>
+        <label><input type="checkbox" id="optGrid" checked> Polar grid</label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Measurements</h3>
+      <div id="readout"></div>
+    </div>
+    <div class="card">
+      <h3>The angle of parallelism Π(d)</h3>
+      <canvas id="graph" style="width:100%;height:11rem;display:block"></canvas>
+      <div class="formula" id="pform"></div>
+    </div>
+    <div class="card">
+      <h3>Experiments <small>click to set up</small></h3>
+      <ul class="exps" id="exps"></ul>
+    </div>
+  </aside>
+</main>
+
+<section class="theory" id="theory">
+  <div class="book">
+    <h2>The ideas behind the experiments</h2>
+    <details open>
+      <summary>Lobachevsky's postulate</summary>
+      <p>Through any point $P$ not on a line $\ell$ there are at least two lines that do not meet $\ell$. Let $F$ be the foot of the perpendicular from $P$ to $\ell$ and $d = PF$. Turn a line about $P$, starting from $PF$: at first it meets $\ell$, and it keeps meeting $\ell$ until it makes the angle $\Pi(d)$ with $PF$. There it becomes a <em>limiting parallel</em>: it meets $\ell$ only at an ideal point, an end of $\ell$ on the boundary. From there to the other limiting parallel, on the other side of $PF$, every line misses $\ell$. Lobachevsky called the limiting parallels simply parallel, and the other lines that miss $\ell$ diverging.</p>
+    </details>
+    <details>
+      <summary>Lobachevsky's formula</summary>
+      <p>In the plane of curvature $K=-1/k^2$,
+      $$\tan\frac{\Pi(d)}{2} = e^{-d/k}, \qquad\text{equivalently}\qquad \cosh\frac{d}{k}\,\sin\Pi(d) = 1 .$$
+      For small $d$ the angle is close to $90^\circ$, as in Euclid's plane; as $d$ grows it tends to $0$. So the constant $k$ is a length that the plane itself fixes: a distance of $k\ln\bigl(\cot\tfrac{\Pi}{2}\bigr)$ corresponds to each angle. The proof in the thesis places $\ell$ on a diameter of the Poincaré disk and $P$ on the perpendicular diameter.</p>
+    </details>
+    <details>
+      <summary>Limiting parallels come together, diverging lines have a common perpendicular</summary>
+      <p>A limiting parallel and $\ell$ approach each other towards their common end: the distance from a point of $p$ to $\ell$ tends to $0$ in one direction and grows without limit in the other. Two diverging lines behave differently: they have exactly one common perpendicular, which is the shortest path between them, and they move apart on both sides of it. The Measurements card gives the length of the common perpendicular when the line $m$ misses $\ell$.</p>
+    </details>
+    <details>
+      <summary>Euclid's fifth postulate fails</summary>
+      <p>Euclid's postulate says: if a line falling on two lines makes the interior angles on one side less than two right angles, the two lines meet on that side. Take the transversal $PF$: it meets $\ell$ at a right angle, and it meets a line $m$ through $P$ at the angle $\theta$. If $\Pi(d) < \theta < 90^\circ$, the interior angles on that side add up to less than $180^\circ$, and still $m$ never meets $\ell$.</p>
+    </details>
+  </div>
+</section>
+<footer><a href="./">Back to the thesis chapters</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script type="module" src="labs/parallels.js"></script>
+</body>
+</html>
