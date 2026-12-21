@@ -1,4 +1,4 @@
-# Non-Euclidean Geometry in the Italian Liceo — companion website
+# Non-Euclidean Geometry — companion website
 
 Reading edition of my master's thesis on a non-Euclidean geometry module for Italian high school
 (three learning trajectories: struggling, regular, advanced).
